@@ -1,17 +1,24 @@
 const prisma = require('../lib/prisma');
+const { cleanName, findByNameInsensitive } = require('../utils/uniqueName');
+
+const DUPLICATE = (name) => `A specialty named "${name}" already exists.`;
 
 // ---- POST /specialties (admin only) ----
 async function createSpecialty(req, res) {
   try {
-    const { name, description } = req.body;
+    const { description } = req.body;
+    const name = cleanName(req.body.name);
 
     if (!name) {
       return res.status(400).json({ error: 'name is required.' });
     }
+    if (name.length > 100) {
+      return res.status(400).json({ error: 'name must be 100 characters or fewer.' });
+    }
 
-    const existing = await prisma.specialty.findUnique({ where: { name } });
+    const existing = await findByNameInsensitive(prisma.specialty, name);
     if (existing) {
-      return res.status(409).json({ error: 'A specialty with this name already exists.' });
+      return res.status(409).json({ error: DUPLICATE(existing.name) });
     }
 
     const specialty = await prisma.specialty.create({
@@ -20,6 +27,9 @@ async function createSpecialty(req, res) {
 
     return res.status(201).json({ specialty });
   } catch (err) {
+    if (err.code === 'P2002') {
+      return res.status(409).json({ error: 'A specialty with this name already exists.' });
+    }
     console.error('createSpecialty error:', err);
     return res.status(500).json({ error: 'Something went wrong.' });
   }
@@ -70,12 +80,15 @@ async function updateSpecialty(req, res) {
 
     const data = {};
 
-    if (name !== undefined && name !== existing.name) {
-      const nameTaken = await prisma.specialty.findUnique({ where: { name } });
-      if (nameTaken) {
-        return res.status(409).json({ error: 'A specialty with this name already exists.' });
+    if (name !== undefined) {
+      const cleaned = cleanName(name);
+      if (!cleaned) return res.status(400).json({ error: 'name cannot be empty.' });
+      if (cleaned.length > 100) {
+        return res.status(400).json({ error: 'name must be 100 characters or fewer.' });
       }
-      data.name = name;
+      const taken = await findByNameInsensitive(prisma.specialty, cleaned, { excludeId: id });
+      if (taken) return res.status(409).json({ error: DUPLICATE(taken.name) });
+      if (cleaned !== existing.name) data.name = cleaned;
     }
     if (description !== undefined) data.description = description;
 
@@ -87,6 +100,9 @@ async function updateSpecialty(req, res) {
 
     return res.status(200).json({ specialty: updated });
   } catch (err) {
+    if (err.code === 'P2002') {
+      return res.status(409).json({ error: 'A specialty with this name already exists.' });
+    }
     console.error('updateSpecialty error:', err);
     return res.status(500).json({ error: 'Something went wrong.' });
   }
@@ -102,10 +118,7 @@ async function deleteSpecialty(req, res) {
       return res.status(404).json({ error: 'Specialty not found.' });
     }
 
-    // Guard rail: your schema has doctors.specialty_id and conditions.specialty_id
-    // as nullable FKs with NO ACTION (not CASCADE) — so Postgres will reject this
-    // delete anyway if doctors/conditions still reference it. We check first so
-    // the error is clear instead of a raw Prisma FK-violation message.
+   
     const [doctorCount, conditionCount] = await Promise.all([
       prisma.doctor.count({ where: { specialtyId: id } }),
       prisma.condition.count({ where: { specialtyId: id } }),

@@ -1,5 +1,6 @@
 const prisma = require('../lib/prisma');
-const { rankByDistance } = require('../utils/geo');
+const { rankByDistance, haversineKm } = require('../utils/geo');
+const { cleanName, findByNameInsensitive } = require('../utils/uniqueName');
 
 const HOSPITAL_SELECT = {
   id: true,
@@ -16,29 +17,48 @@ const MAX_RADIUS_KM = 500;
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
-// Accepts 33.89 or "33.89". Anything else (null, "", "abc", NaN, Infinity) -> null.
+
+const SAME_PLACE_KM = 0.1;
+
+
+async function duplicateProblem({ name, city, latitude, longitude }, excludeId) {
+  const sameName = await findByNameInsensitive(prisma.hospital, name, {
+    excludeId,
+    extraWhere: { city: { equals: city, mode: 'insensitive' } },
+  });
+  if (sameName) return `A hospital named "${sameName.name}" already exists in ${city}.`;
+
+  const others = await prisma.hospital.findMany({
+    where: excludeId ? { NOT: { id: excludeId } } : {},
+    select: { id: true, name: true, city: true, latitude: true, longitude: true },
+  });
+  const near = others.find((h) => haversineKm(latitude, longitude, h.latitude, h.longitude) < SAME_PLACE_KM);
+  if (near) {
+    return `"${near.name}" (${near.city}) is already registered at this location. ` +
+      'If this is the same hospital, edit that one instead.';
+  }
+  return null;
+}
+
 function toNumber(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return v;
   if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return Number(v);
   return null;
 }
 
-// Reads + validates hospital fields from a request body.
-// partial=false (create): name, city, latitude, longitude are required.
-// partial=true  (update): only the fields that were sent are checked.
-// Returns { data } or { error }.
+
 function readHospitalFields(body, partial) {
   const data = {};
 
   if (!partial || body.name !== undefined) {
-    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const name = cleanName(body.name);
     if (!name) return { error: 'name is required.' };
     if (name.length > 150) return { error: 'name must be 150 characters or fewer.' };
     data.name = name;
   }
 
   if (!partial || body.city !== undefined) {
-    const city = typeof body.city === 'string' ? body.city.trim() : '';
+    const city = cleanName(body.city);
     if (!city) return { error: 'city is required.' };
     if (city.length > 100) return { error: 'city must be 100 characters or fewer.' };
     data.city = city;
@@ -78,12 +98,8 @@ async function createHospital(req, res) {
     const { data, error } = readHospitalFields(req.body, false);
     if (error) return res.status(400).json({ error });
 
-    const existing = await prisma.hospital.findUnique({
-      where: { name_city: { name: data.name, city: data.city } },
-    });
-    if (existing) {
-      return res.status(409).json({ error: 'A hospital with this name already exists in this city.' });
-    }
+    const duplicate = await duplicateProblem(data);
+    if (duplicate) return res.status(409).json({ error: duplicate });
 
     const hospital = await prisma.hospital.create({ data, select: HOSPITAL_SELECT });
     return res.status(201).json({ hospital });
@@ -97,7 +113,6 @@ async function createHospital(req, res) {
 }
 
 // ---- GET /hospitals (public) ----
-// Optional filter: ?city=Beirut (case-insensitive)
 async function getAllHospitals(req, res) {
   try {
     const where = {};
@@ -120,12 +135,7 @@ async function getAllHospitals(req, res) {
 }
 
 // ---- GET /hospitals/nearby (public) ----
-// ?lat=33.89&lng=35.50            required
-// &radiusKm=25                    optional (default 25, max 500)
-// &limit=20                       optional (default 20, max 100)
-// &specialtyId=2                  optional: only hospitals that have a doctor of this specialty
-// Returns hospitals sorted nearest-first, each with distanceKm and doctorCount
-// (doctorCount only counts doctors of that specialty when specialtyId is given).
+
 async function getNearbyHospitals(req, res) {
   try {
     const lat = toNumber(req.query.lat);
@@ -191,8 +201,6 @@ async function getNearbyHospitals(req, res) {
 }
 
 // ---- GET /hospitals/:id (public) ----
-// The hospital plus the doctors who work there. Optional filter: ?specialtyId=2
-// Emails/password hashes are never exposed (same rule as GET /doctors).
 async function getHospitalById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -254,7 +262,6 @@ async function getHospitalById(req, res) {
 }
 
 // ---- PUT /hospitals/:id (admin only) ----
-// Partial update: only the fields you send change. Send address/phone as null to clear them.
 async function updateHospital(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -274,16 +281,16 @@ async function updateHospital(req, res) {
       return res.status(400).json({ error: 'No updatable fields provided.' });
     }
 
-    const newName = data.name ?? existing.name;
-    const newCity = data.city ?? existing.city;
-    if (newName !== existing.name || newCity !== existing.city) {
-      const taken = await prisma.hospital.findUnique({
-        where: { name_city: { name: newName, city: newCity } },
-      });
-      if (taken && taken.id !== id) {
-        return res.status(409).json({ error: 'A hospital with this name already exists in this city.' });
-      }
-    }
+    const duplicate = await duplicateProblem(
+      {
+        name: data.name ?? existing.name,
+        city: data.city ?? existing.city,
+        latitude: data.latitude ?? existing.latitude,
+        longitude: data.longitude ?? existing.longitude,
+      },
+      id
+    );
+    if (duplicate) return res.status(409).json({ error: duplicate });
 
     const updated = await prisma.hospital.update({ where: { id }, data, select: HOSPITAL_SELECT });
     return res.status(200).json({ hospital: updated });
@@ -309,8 +316,7 @@ async function deleteHospital(req, res) {
       return res.status(404).json({ error: 'Hospital not found.' });
     }
 
-    // Guard rail (same idea as deleteSpecialty): appointments.hospital_id has no cascade, so
-    // Postgres would reject the delete anyway. Check first for a clear message.
+    
     const appointmentCount = await prisma.appointment.count({ where: { hospitalId: id } });
     if (appointmentCount > 0) {
       return res.status(409).json({

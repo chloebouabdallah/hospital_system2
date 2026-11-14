@@ -1,4 +1,7 @@
 const prisma = require('../lib/prisma');
+const { cleanName, findByNameInsensitive } = require('../utils/uniqueName');
+
+const DUPLICATE = (name) => `A condition named "${name}" already exists.`;
 
 const CONDITION_SELECT = {
   id: true,
@@ -9,8 +12,7 @@ const CONDITION_SELECT = {
   specialty: { select: { id: true, name: true } },
 };
 
-// Validates specialtyId. Returns { ok, value, error }.
-// Accepts null (condition with no specialty) or an existing specialty id.
+
 async function checkSpecialty(specialtyId) {
   if (specialtyId === null) return { ok: true, value: null };
   if (!Number.isInteger(specialtyId)) {
@@ -26,8 +28,8 @@ async function checkSpecialty(specialtyId) {
 // ---- POST /conditions (admin only) ----
 async function createCondition(req, res) {
   try {
-    let { name, description, causes, whenToSeekCare, specialtyId } = req.body;
-    name = typeof name === 'string' ? name.trim() : '';
+    const { description, causes, whenToSeekCare, specialtyId } = req.body;
+    const name = cleanName(req.body.name);
 
     if (!name) {
       return res.status(400).json({ error: 'name is required.' });
@@ -36,9 +38,9 @@ async function createCondition(req, res) {
       return res.status(400).json({ error: 'name must be 150 characters or fewer.' });
     }
 
-    const existing = await prisma.condition.findUnique({ where: { name } });
+    const existing = await findByNameInsensitive(prisma.condition, name);
     if (existing) {
-      return res.status(409).json({ error: 'A condition with this name already exists.' });
+      return res.status(409).json({ error: DUPLICATE(existing.name) });
     }
 
     let specialtyValue = null;
@@ -134,20 +136,18 @@ async function updateCondition(req, res) {
     const data = {};
 
     if (name !== undefined) {
-      const trimmed = typeof name === 'string' ? name.trim() : '';
+      const trimmed = cleanName(name);
       if (!trimmed) {
         return res.status(400).json({ error: 'name cannot be empty.' });
       }
       if (trimmed.length > 150) {
         return res.status(400).json({ error: 'name must be 150 characters or fewer.' });
       }
-      if (trimmed !== existing.name) {
-        const nameTaken = await prisma.condition.findUnique({ where: { name: trimmed } });
-        if (nameTaken) {
-          return res.status(409).json({ error: 'A condition with this name already exists.' });
-        }
-        data.name = trimmed;
+      const nameTaken = await findByNameInsensitive(prisma.condition, trimmed, { excludeId: id });
+      if (nameTaken) {
+        return res.status(409).json({ error: DUPLICATE(nameTaken.name) });
       }
+      if (trimmed !== existing.name) data.name = trimmed;
     }
 
     if (description !== undefined) data.description = description;
@@ -193,10 +193,7 @@ async function deleteCondition(req, res) {
       return res.status(404).json({ error: 'Condition not found.' });
     }
 
-    // condition_symptoms and medical_articles cascade at the DB level.
-    // BUT triage_rules.matched_condition_ids is a plain INTEGER[] with no foreign key,
-    // so Postgres won't clean it up. We remove this id from any rule that references it
-    // so rules never point at a condition that no longer exists. Done in one transaction.
+    
     await prisma.$transaction(async (tx) => {
       const rules = await tx.triageRule.findMany({
         where: { matchedConditionIds: { has: id } },

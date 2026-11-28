@@ -1,11 +1,4 @@
-// Integration tests for the symptom checker against your SEEDED database.
-// They call the real service layer (validate -> engine -> response builder) with real DB data.
-//
-// Before running: make sure the DB was seeded with seed.js (fresh seed, no extra triage rules).
-// Run with:  npm test      (runs `node --test`)
-//
-// Tests that need extra rules create them temporarily and delete them straight afterwards.
-// If a run is killed half-way, check Prisma Studio for stray triage rules.
+
 
 require('dotenv').config();
 const { describe, test, after } = require('node:test');
@@ -19,7 +12,6 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-// ---------- helpers ----------
 
 async function getByName(model, name) {
   const row = await prisma[model].findUnique({ where: { name } });
@@ -27,8 +19,7 @@ async function getByName(model, name) {
   return row;
 }
 
-// Builds a request body by matching questions on a fragment of their text,
-// so tests read like the questionnaire: [['how severe', ['severe']], ...]
+
 async function buildBody(symptomName, picks) {
   const symptom = await getByName('symptom', symptomName);
   const questions = await prisma.symptomQuestion.findMany({ where: { symptomId: symptom.id } });
@@ -42,7 +33,6 @@ async function buildBody(symptomName, picks) {
   };
 }
 
-// Full pipeline, exactly as the controller runs it.
 async function run(symptomName, picks) {
   const body = await buildBody(symptomName, picks);
   const validated = await validateAndNormalize(body);
@@ -52,7 +42,6 @@ async function run(symptomName, picks) {
   return { body, normalized: validated.normalized, triage, result };
 }
 
-// Creates temporary triage rules for one test, always cleans them up.
 async function withRules(rules, fn) {
   const ids = [];
   try {
@@ -65,7 +54,6 @@ async function withRules(rules, fn) {
 
 const names = (conditions) => conditions.map((c) => c.name);
 
-// ---------- 1. Happy path: each seeded symptom category ----------
 
 describe('seeded symptom categories', () => {
   test('Headache: severe + blurred vision -> Migraine / urgent / Neurologist', async () => {
@@ -110,7 +98,6 @@ describe('seeded symptom categories', () => {
   });
 });
 
-// ---------- 2. No rule matches -> fallback, never an error or an empty result ----------
 
 describe('fallback when no rule matches', () => {
   function assertFallback(result) {
@@ -162,7 +149,6 @@ describe('fallback when no rule matches', () => {
   });
 });
 
-// ---------- 3. Partial answers ----------
 
 describe('partial answers', () => {
   test('severe headache but flags question skipped -> fallback, flagged incomplete', async () => {
@@ -176,11 +162,10 @@ describe('partial answers', () => {
   test('a fully matching partial submission still matches (only needed questions answered)', async () => {
     const { result } = await run('Stomach Pain', [['how severe', ['moderate']]]);
     assert.equal(result.matched, true);
-    assert.equal(result.incomplete, true); // other questions were skipped
+    assert.equal(result.incomplete, true); 
   });
 });
 
-// ---------- 4. Multiple rules, different urgency: highest urgency always wins ----------
 
 describe('multiple matching rules', () => {
   test('urgent rule wins over a moderate rule that also matches; both conditions are returned', async () => {
@@ -197,8 +182,8 @@ describe('multiple matching rules', () => {
         ]);
         assert.equal(triage.matches.length, 2);
         assert.equal(result.urgencyLevel, 'urgent');
-        assert.equal(result.recommendedSpecialty.name, 'Neurologist'); // from the winning rule
-        assert.deepEqual(names(result.conditions), ['Migraine', 'Tension Headache']); // best rule first
+        assert.equal(result.recommendedSpecialty.name, 'Neurologist'); 
+        assert.deepEqual(names(result.conditions), ['Migraine', 'Tension Headache']); 
       }
     );
   });
@@ -216,14 +201,13 @@ describe('multiple matching rules', () => {
           ['also have', ['blurred_vision', 'nausea']],
         ]);
         assert.equal(triage.matches.length, 2);
-        assert.ok(triage.matches[1].specificity > triage.matches[0].specificity); // low rule is more specific...
-        assert.equal(result.urgencyLevel, 'urgent'); // ...and still loses
+        assert.ok(triage.matches[1].specificity > triage.matches[0].specificity); 
+        assert.equal(result.urgencyLevel, 'urgent');
       }
     );
   });
 });
 
-// ---------- 5. Malformed submissions are rejected with clear errors ----------
 
 describe('malformed submissions', () => {
   async function validBody() {

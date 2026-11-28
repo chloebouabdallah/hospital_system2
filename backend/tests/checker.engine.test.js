@@ -1,11 +1,9 @@
-// Unit tests for the rule-matching engine. Pure functions only: no database needed.
-// Run with:  npm test   (which runs `node --test`)
+
 
 const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { deriveFacts, evaluateRule, matchRules } = require('../src/services/triage.service');
 
-// Builds a normalized submission by hand: [[questionText, questionType, [values]], ...]
 function sub(answers) {
   return {
     symptomId: 1,

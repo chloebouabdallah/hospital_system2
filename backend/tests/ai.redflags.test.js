@@ -57,7 +57,6 @@ describe('red flags: should NOT escalate', () => {
     assert.equal(r.urgent, false);
   });
   test('negation does not leak across clauses: "no energy and chest pain"... still needs the 2nd pattern', () => {
-    // "no energy" must not negate "shortness of breath" that comes after "and"
     assert.ok(evaluateRedFlags('no energy and chest pain and shortness of breath').urgent);
   });
   test('negated suicide wording is not triggered by "no thoughts of suicide"', () => {

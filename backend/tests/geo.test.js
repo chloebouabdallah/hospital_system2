@@ -1,4 +1,3 @@
-// Pure tests for the distance helpers. No database needed.
 const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { haversineKm, rankByDistance } = require('../src/utils/geo');
@@ -31,7 +30,7 @@ describe('haversineKm', () => {
 
 describe('rankByDistance', () => {
   const hospitals = [
-    { id: 1, name: 'Far',   latitude: 34.4367, longitude: 35.8497 }, // ~70 km from Beirut
+    { id: 1, name: 'Far',   latitude: 34.4367, longitude: 35.8497 }, 
     { id: 2, name: 'Near',  latitude: 33.9,    longitude: 35.482 },
     { id: 3, name: 'Mid',   latitude: 33.97,   longitude: 35.62 },
   ];

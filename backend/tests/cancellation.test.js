@@ -2,8 +2,8 @@ const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { patientCancelStatus, cancelDeadline, startOfLocalDay } = require('../src/services/cancellation.service');
 
-const TZ = 'Asia/Beirut'; // UTC+2 in November
-// Appointment: Tuesday 10 Nov 2026, 10:00 Beirut time = 08:00Z
+const TZ = 'Asia/Beirut'; 
+
 const APPT = new Date('2026-11-10T08:00:00Z');
 const beirut = (iso) => Date.parse(iso + '+02:00');
 const status = (nowIso, appt = APPT) => patientCancelStatus(appt, beirut(nowIso), 1, TZ);
@@ -42,8 +42,7 @@ describe('patient cancellation cut-off (calendar days, Beirut time)', () => {
     assert.equal(cancelDeadline(appt, 1, TZ).getTime(), beirut('2026-12-01T00:00:00') - 1);
   });
   test('works across a DST change (Lebanon springs forward Sunday 28 Mar 2027 at 00:00)', () => {
-    const appt = new Date('2027-03-29T07:00:00Z'); // Monday morning, after the change (UTC+3)
-    // closes at start of Sunday 28 Mar; midnight does not exist -> first valid instant 01:00 local = 22:00Z Mar 27
+    const appt = new Date('2027-03-29T07:00:00Z'); 
     assert.equal(startOfLocalDay(2027, 3, 28, TZ), Date.parse('2027-03-27T22:00:00Z'));
     assert.equal(cancelDeadline(appt, 1, TZ).getTime(), Date.parse('2027-03-27T22:00:00Z') - 1);
   });

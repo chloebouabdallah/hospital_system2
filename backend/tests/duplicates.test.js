@@ -1,10 +1,8 @@
-// Duplicate protection for admin-managed records. Uses a tiny in-memory stand-in for Prisma,
-// so no database is needed.
+
 const { describe, test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 
-// ---- in-memory fake of the few Prisma calls the controllers use ----
 const lower = (v) => String(v).toLowerCase();
 function matches(row, where = {}) {
   return Object.entries(where).every(([k, cond]) => {

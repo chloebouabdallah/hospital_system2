@@ -36,11 +36,9 @@ describe('isAlignedToSlot (45 min)', () => {
 
 describe('slotFitsInWindow', () => {
   test('a 45-min slot ending exactly at the block end fits', () => {
-    // 12:00 slot ends 12:45, block ends 13:00 → fits.
     assert.ok(slotFitsInWindow(t('12:00'), t('09:00'), t('13:00')));
   });
   test('a slot that would end after the block end does not fit', () => {
-    // 12:30 slot ends 13:15, block ends 13:00 → does not fit.
     assert.ok(!slotFitsInWindow(t('12:30'), t('09:00'), t('13:00')));
   });
   test('slot before the block start does not fit', () => {

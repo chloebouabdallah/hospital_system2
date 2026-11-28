@@ -92,7 +92,6 @@ function readHospitalFields(body, partial) {
   return { data };
 }
 
-// ---- POST /hospitals (admin only) ----
 async function createHospital(req, res) {
   try {
     const { data, error } = readHospitalFields(req.body, false);
@@ -112,7 +111,6 @@ async function createHospital(req, res) {
   }
 }
 
-// ---- GET /hospitals (public) ----
 async function getAllHospitals(req, res) {
   try {
     const where = {};
@@ -134,7 +132,6 @@ async function getAllHospitals(req, res) {
   }
 }
 
-// ---- GET /hospitals/nearby (public) ----
 
 async function getNearbyHospitals(req, res) {
   try {
@@ -180,7 +177,6 @@ async function getNearbyHospitals(req, res) {
 
     const nearby = rankByDistance(rows, lat, lng, radiusKm, limit);
 
-    // Doctor counts for just the hospitals we are returning (one grouped query).
     const counts = nearby.length
       ? await prisma.doctorHospital.groupBy({
           by: ['hospitalId'],
@@ -200,7 +196,6 @@ async function getNearbyHospitals(req, res) {
   }
 }
 
-// ---- GET /hospitals/:id (public) ----
 async function getHospitalById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -261,7 +256,6 @@ async function getHospitalById(req, res) {
   }
 }
 
-// ---- PUT /hospitals/:id (admin only) ----
 async function updateHospital(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -303,7 +297,6 @@ async function updateHospital(req, res) {
   }
 }
 
-// ---- DELETE /hospitals/:id (admin only) ----
 async function deleteHospital(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -324,7 +317,6 @@ async function deleteHospital(req, res) {
       });
     }
 
-    // doctor_hospitals and this hospital's availability rows cascade at the DB level.
     await prisma.hospital.delete({ where: { id } });
 
     return res.status(200).json({ message: 'Hospital deleted.' });

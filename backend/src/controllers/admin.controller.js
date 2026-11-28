@@ -1,10 +1,7 @@
 const prisma = require('../lib/prisma');
 const { summarize } = require('../services/rating.service');
 
-// ---- GET /admin/overview (admin only) ----
-// One request returns everything the admin dashboard needs:
-// totals, appointments by status, doctors by specialty,
-// recent appointments, and top-rated doctors.
+
 async function getOverview(req, res) {
   try {
     const [
@@ -53,7 +50,6 @@ async function getOverview(req, res) {
       }),
     ]);
 
-    // Appointments by status — always include all four, even if zero.
     const statusMap = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]));
     const appointmentsByStatus = {
       pending: statusMap.pending ?? 0,
@@ -62,13 +58,11 @@ async function getOverview(req, res) {
       cancelled: statusMap.cancelled ?? 0,
     };
 
-    // Doctors per specialty — one row per specialty, even if 0 doctors.
     const doctorsBySpecialty = specialties.map((s) => ({
       specialty: s.name,
       count: doctors.filter((d) => d.specialtyId === s.id).length,
     }));
 
-    // Top-rated doctors: summarize each, sort by average then count, take top 5.
     const topDoctors = doctors
       .map((d) => {
         const ratings = d.doctorReviews.map((r) => r.rating);

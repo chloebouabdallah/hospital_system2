@@ -1,7 +1,6 @@
 const prisma = require('../lib/prisma');
 const { cleanName, findByNameInsensitive } = require('../utils/uniqueName');
 
-// ---- POST /symptoms (admin only) ----
 async function createSymptom(req, res) {
   try {
     const name = cleanName(req.body.name);
@@ -33,8 +32,7 @@ async function createSymptom(req, res) {
   }
 }
 
-// ---- GET /symptoms (patient / doctor / admin) ----
-// Now includes questionCount and ruleCount for the admin table.
+
 async function getAllSymptoms(req, res) {
   try {
     const symptoms = await prisma.symptom.findMany({
@@ -65,7 +63,6 @@ async function getAllSymptoms(req, res) {
   }
 }
 
-// ---- GET /symptoms/:id (patient / doctor / admin) ----
 async function getSymptomById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -87,7 +84,6 @@ async function getSymptomById(req, res) {
   }
 }
 
-// ---- PUT /symptoms/:id (admin only) ----
 async function updateSymptom(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -130,7 +126,6 @@ async function updateSymptom(req, res) {
   }
 }
 
-// ---- DELETE /symptoms/:id (admin only) ----
 async function deleteSymptom(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

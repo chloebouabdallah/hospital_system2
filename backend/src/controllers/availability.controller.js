@@ -42,7 +42,6 @@ async function callerCanManageAvailability(req, doctorId) {
   return !!own && own.id === doctorId;
 }
 
-// ---- POST /doctor-availability (admin or the doctor themselves) ----
 async function createAvailability(req, res) {
   try {
     const { doctorId, hospitalId, dayOfWeek, startTime, endTime, isAvailable } = req.body;
@@ -77,15 +76,14 @@ async function createAvailability(req, res) {
     if (!doctor) return res.status(400).json({ error: 'doctorId does not match a real doctor.' });
     if (!hospital) return res.status(400).json({ error: 'hospitalId does not match a real hospital.' });
 
-    // ---- NEW FIX: Check for overlapping schedules on the same day ----
     const overlappingBlock = await prisma.doctorAvailability.findFirst({
       where: {
         doctorId,
         dayOfWeek,
         isAvailable: true,
         AND: [
-          { startTime: { lt: end } }, // existing start < new end
-          { endTime: { gt: start } }, // existing end > new start
+          { startTime: { lt: end } }, 
+          { endTime: { gt: start } }, 
         ],
       },
     });
@@ -96,7 +94,6 @@ async function createAvailability(req, res) {
         error: `This doctor already has a schedule from ${fmt(overlappingBlock.startTime)} to ${fmt(overlappingBlock.endTime)} on this day. Overlapping schedules are not allowed.`,
       });
     }
-    // ---------------------------------------------------------------------
 
     const row = await prisma.doctorAvailability.create({
       data: {
@@ -117,7 +114,6 @@ async function createAvailability(req, res) {
   }
 }
 
-// ---- GET /doctor-availability (any logged-in role) ----
 async function listAvailability(req, res) {
   try {
     const where = {};
@@ -144,7 +140,6 @@ async function listAvailability(req, res) {
   }
 }
 
-// ---- GET /doctor-availability/:id (any logged-in role) ----
 async function getAvailabilityById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -159,7 +154,6 @@ async function getAvailabilityById(req, res) {
   }
 }
 
-// ---- PUT /doctor-availability/:id (admin or owning doctor) ----
 async function updateAvailability(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -230,7 +224,6 @@ async function updateAvailability(req, res) {
   }
 }
 
-// ---- DELETE /doctor-availability/:id (admin or owning doctor) ----
 async function deleteAvailability(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -251,7 +244,6 @@ async function deleteAvailability(req, res) {
   }
 }
 
-// ---- GET /doctors/:id/available-slots?date=YYYY-MM-DD&hospitalId=N ----
 async function getAvailableSlots(req, res) {
   try {
     const doctorId = parseInt(req.params.id, 10);

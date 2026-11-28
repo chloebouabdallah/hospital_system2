@@ -1,8 +1,4 @@
--- ============================================================
--- Week 5: Extended patient + doctor profile fields
--- Adds optional columns to the users table for richer profiles.
--- Idempotent: safe to run more than once.
--- ============================================================
+
 
 BEGIN;
 

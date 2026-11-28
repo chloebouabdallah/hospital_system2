@@ -4,7 +4,6 @@ const { summarize } = require('../services/rating.service');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// ---- POST /doctors (admin only) ----
 async function createDoctor(req, res) {
   try {
     const { name, email, password, specialtyId, bio, yearsExperience, hospitalIds } = req.body;
@@ -86,7 +85,6 @@ async function createDoctor(req, res) {
   }
 }
 
-// ---- GET /doctors (public) ----
 async function getAllDoctors(req, res) {
   try {
     const { specialtyId } = req.query;
@@ -135,7 +133,6 @@ async function getAllDoctors(req, res) {
   }
 }
 
-// ---- GET /doctors/:id (public) ----
 async function getDoctorById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -175,7 +172,6 @@ async function getDoctorById(req, res) {
   }
 }
 
-// ---- PATCH /doctors/:id (doctor edits own profile subset, admin edits anything) ----
 async function updateDoctor(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -249,7 +245,6 @@ async function updateDoctor(req, res) {
   }
 }
 
-// ---- DELETE /doctors/:id (admin only) ----
 async function deleteDoctor(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

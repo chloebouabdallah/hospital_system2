@@ -2,15 +2,12 @@ const prisma = require('../lib/prisma');
 
 const OPTION_SELECT = { id: true, questionId: true, optionText: true, optionValue: true };
 
-// Same transformation your seed.js uses, so manually-added options look identical
-// to seeded ones: "Less than a day" -> "less_than_a_day".
+
 function slugify(text) {
   return text.toLowerCase().replace(/\s+/g, '_');
 }
 
-// optionValue must be unique within a question (the DB has no constraint for this,
-// but the submission endpoint in Day 3 matches answers by optionValue, so duplicates
-// would make answers ambiguous). excludeId lets an update skip the row being edited.
+
 async function valueTaken(questionId, optionValue, excludeId) {
   const found = await prisma.symptomQuestionOption.findFirst({
     where: {
@@ -23,7 +20,6 @@ async function valueTaken(questionId, optionValue, excludeId) {
   return !!found;
 }
 
-// ---- POST /symptom-question-options (admin only) ----
 async function createOption(req, res) {
   try {
     const { questionId } = req.body;
@@ -69,8 +65,7 @@ async function createOption(req, res) {
   }
 }
 
-// ---- GET /symptom-question-options (admin only) ----
-// Optional filter: ?questionId=3
+
 async function getAllOptions(req, res) {
   try {
     const where = {};
@@ -94,7 +89,6 @@ async function getAllOptions(req, res) {
   }
 }
 
-// ---- GET /symptom-question-options/:id (admin only) ----
 async function getOptionById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -116,8 +110,7 @@ async function getOptionById(req, res) {
   }
 }
 
-// ---- PUT /symptom-question-options/:id (admin only) ----
-// Partial update. An option cannot be moved to a different question.
+
 async function updateOption(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -174,7 +167,6 @@ async function updateOption(req, res) {
   }
 }
 
-// ---- DELETE /symptom-question-options/:id (admin only) ----
 async function deleteOption(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

@@ -25,7 +25,6 @@ async function checkSpecialty(specialtyId) {
   return { ok: true, value: specialtyId };
 }
 
-// ---- POST /conditions (admin only) ----
 async function createCondition(req, res) {
   try {
     const { description, causes, whenToSeekCare, specialtyId } = req.body;
@@ -71,8 +70,7 @@ async function createCondition(req, res) {
   }
 }
 
-// ---- GET /conditions (patient / doctor / admin) ----
-// Optional filter: ?specialtyId=2
+
 async function getAllConditions(req, res) {
   try {
     const where = {};
@@ -96,7 +94,6 @@ async function getAllConditions(req, res) {
   }
 }
 
-// ---- GET /conditions/:id (patient / doctor / admin) ----
 async function getConditionById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -118,8 +115,7 @@ async function getConditionById(req, res) {
   }
 }
 
-// ---- PUT /conditions/:id (admin only) ----
-// Only the fields you send are changed. Send specialtyId: null to clear it.
+
 async function updateCondition(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -180,7 +176,6 @@ async function updateCondition(req, res) {
   }
 }
 
-// ---- DELETE /conditions/:id (admin only) ----
 async function deleteCondition(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

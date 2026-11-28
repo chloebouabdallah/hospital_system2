@@ -6,13 +6,12 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 const SALT_ROUNDS = 10;
 
-// Cookie options shared between login (set) and logout (clear).
 const COOKIE_NAME = 'token';
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production', // must be true in prod (HTTPS)
-  maxAge: 7 * 24 * 60 * 60 * 1000,               // 7 days, matches JWT expiry
+  secure: process.env.NODE_ENV === 'production', 
+  maxAge: 7 * 24 * 60 * 60 * 1000,               
   path: '/',
 };
 
@@ -86,7 +85,6 @@ async function login(req, res) {
 
     res.cookie(COOKIE_NAME, token, cookieOptions);
 
-    // Never send the token in the response body — it lives only in the HttpOnly cookie.
     return res.status(200).json({
       user: {
         id: user.id,

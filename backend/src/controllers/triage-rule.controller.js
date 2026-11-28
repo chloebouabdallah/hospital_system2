@@ -15,12 +15,7 @@ const RULE_SELECT = {
 const norm = (v) => String(v).trim().toLowerCase();
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-// ---------------------------------------------------------------------------
-// Validates rule_conditions against what the engine can actually evaluate AND
-// against the symptom's real answer options. This stops a typo like
-// {"severity":"sever"} from being saved as a rule that silently never matches.
-// Returns a list of problems (empty list = valid). {} (catch-all) is valid.
-// ---------------------------------------------------------------------------
+
 async function conditionProblems(symptomId, ruleConditions) {
   if (!isPlainObject(ruleConditions)) {
     return ['ruleConditions must be a JSON object (use {} for a catch-all rule).'];
@@ -45,7 +40,6 @@ async function conditionProblems(symptomId, ruleConditions) {
     valuesByQuestion.get(o.questionId).push(norm(o.optionValue));
   }
 
-  // key -> Set of values a patient can actually produce for this symptom
   const allowed = new Map();
   const add = (key, values) => {
     if (!allowed.has(key)) allowed.set(key, new Set());
@@ -98,7 +92,6 @@ async function conditionProblems(symptomId, ruleConditions) {
   return problems;
 }
 
-// matchedConditionIds: array of integers, all real conditions. Returns { ok, value | error }.
 async function checkConditionIds(ids) {
   if (!Array.isArray(ids) || ids.some((id) => !Number.isInteger(id))) {
     return { ok: false, error: 'matchedConditionIds must be an array of integers.' };
@@ -113,7 +106,6 @@ async function checkConditionIds(ids) {
   return { ok: true, value: unique };
 }
 
-// recommendedSpecialtyId: null or an existing specialty id. Returns { ok, value | error }.
 async function checkSpecialty(specialtyId) {
   if (specialtyId === null) return { ok: true, value: null };
   if (!Number.isInteger(specialtyId)) {
@@ -129,7 +121,6 @@ async function checkSpecialty(specialtyId) {
 const NEEDS_OUTCOME =
   'A rule must set recommendedSpecialtyId and/or at least one matchedConditionIds, otherwise it has nothing to recommend.';
 
-// ---- POST /triage-rules (admin only) ----
 async function createRule(req, res) {
   try {
     const { symptomId, ruleConditions, urgencyLevel } = req.body;
@@ -180,8 +171,7 @@ async function createRule(req, res) {
   }
 }
 
-// ---- GET /triage-rules (admin only) ----
-// Optional filter: ?symptomId=1
+
 async function getAllRules(req, res) {
   try {
     const where = {};
@@ -205,7 +195,6 @@ async function getAllRules(req, res) {
   }
 }
 
-// ---- GET /triage-rules/:id (admin only) ----
 async function getRuleById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -224,8 +213,7 @@ async function getRuleById(req, res) {
   }
 }
 
-// ---- PUT /triage-rules/:id (admin only) ----
-// Partial update. A rule cannot be moved to a different symptom (delete + recreate instead).
+
 async function updateRule(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -276,7 +264,6 @@ async function updateRule(req, res) {
       return res.status(400).json({ error: 'No updatable fields provided.' });
     }
 
-    // After the update the rule must still recommend something.
     const finalSpecialty =
       data.recommendedSpecialtyId !== undefined ? data.recommendedSpecialtyId : existing.recommendedSpecialtyId;
     const finalConditionIds =
@@ -294,7 +281,6 @@ async function updateRule(req, res) {
   }
 }
 
-// ---- DELETE /triage-rules/:id (admin only) ----
 async function deleteRule(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -322,5 +308,5 @@ module.exports = {
   getRuleById,
   updateRule,
   deleteRule,
-  conditionProblems, // exported for testing
+  conditionProblems, 
 };

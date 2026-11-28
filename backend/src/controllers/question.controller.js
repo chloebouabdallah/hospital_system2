@@ -12,9 +12,7 @@ const QUESTION_SELECT = {
 
 const OPTION_SELECT = { id: true, questionId: true, optionText: true, optionValue: true };
 
-// Fetch options for a list of question ids and return them grouped by questionId.
-// Done as a second query (rather than a nested include) so this doesn't depend on
-// relation field names in schema.prisma.
+
 async function optionsByQuestion(questionIds) {
   const grouped = {};
   if (questionIds.length === 0) return grouped;
@@ -36,8 +34,7 @@ async function optionsByQuestion(questionIds) {
   return grouped;
 }
 
-// ---- GET /symptoms/:id/questions (patient / doctor / admin) ----
-// The full question tree for one symptom, in one call.
+
 async function getSymptomQuestions(req, res) {
   try {
     const symptomId = parseInt(req.params.id, 10);
@@ -77,7 +74,6 @@ async function getSymptomQuestions(req, res) {
   }
 }
 
-// ---- POST /symptom-questions (admin only) ----
 async function createQuestion(req, res) {
   try {
     const { symptomId, questionType } = req.body;
@@ -101,7 +97,6 @@ async function createQuestion(req, res) {
       return res.status(400).json({ error: 'symptomId does not match a real symptom.' });
     }
 
-    // If no displayOrder is given, put the question at the end.
     if (displayOrder === undefined) {
       const agg = await prisma.symptomQuestion.aggregate({
         where: { symptomId },
@@ -122,8 +117,7 @@ async function createQuestion(req, res) {
   }
 }
 
-// ---- GET /symptom-questions (admin only) ----
-// Optional filter: ?symptomId=1  (flat list, no options — for the admin panel)
+
 async function getAllQuestions(req, res) {
   try {
     const where = {};
@@ -147,7 +141,6 @@ async function getAllQuestions(req, res) {
   }
 }
 
-// ---- GET /symptom-questions/:id (admin only) — question with its options ----
 async function getQuestionById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -171,8 +164,7 @@ async function getQuestionById(req, res) {
   }
 }
 
-// ---- PUT /symptom-questions/:id (admin only) ----
-// Partial update. A question cannot be moved to a different symptom.
+
 async function updateQuestion(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -225,7 +217,6 @@ async function updateQuestion(req, res) {
   }
 }
 
-// ---- DELETE /symptom-questions/:id (admin only) ----
 async function deleteQuestion(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -238,7 +229,6 @@ async function deleteQuestion(req, res) {
       return res.status(404).json({ error: 'Question not found.' });
     }
 
-    // symptom_question_options cascade at the DB level.
     await prisma.symptomQuestion.delete({ where: { id } });
 
     return res.status(200).json({ message: 'Question deleted.' });

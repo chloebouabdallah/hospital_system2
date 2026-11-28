@@ -37,11 +37,7 @@ const APPT_SELECT = {
   hospital: { select: { id: true, name: true, city: true } },
 };
 
-// Status transition guards:
-//   pending   -> confirmed | cancelled
-//   confirmed -> completed | cancelled
-//   cancelled -> (terminal)
-//   completed -> (terminal)
+
 const ALLOWED_TRANSITIONS = {
   pending: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'cancelled'],
@@ -49,9 +45,7 @@ const ALLOWED_TRANSITIONS = {
   completed: [],
 };
 
-// Adds cancellation info the UI needs: { canCancel, cancelDeadline, cancelBlockedMessage }.
-//   - patients: only until the cut-off (see config/booking.js, CANCEL_MIN_HOURS_AHEAD)
-//   - doctors / admins: any time while the appointment is still pending/confirmed
+
 function withCancelInfo(appt, role) {
   const open = appt.status === 'pending' || appt.status === 'confirmed';
   if (!open) return { ...appt, canCancel: false, cancelDeadline: null, cancelBlockedMessage: null };
@@ -60,20 +54,17 @@ function withCancelInfo(appt, role) {
   return { ...appt, canCancel: c.allowed, cancelDeadline: c.deadline, cancelBlockedMessage: c.message };
 }
 
-// Reused by list + get + status changes.
-// Returns the doctor row for a logged-in doctor user, or null.
+
 async function getDoctorRowForUser(userId) {
   return prisma.doctor.findUnique({ where: { userId } });
 }
 
-// ---- POST /appointments ----
-// Patient books own appointment. Admin can book for any patient.
+
 async function createAppointment(req, res) {
   try {
     const { doctorId, hospitalId, dateTime } = req.body;
     let { patientId } = req.body;
 
-    // Who is the patient? Self by default; admin can override.
     if (req.user.role === 'admin') {
       patientId = patientId !== undefined ? patientId : req.user.id;
     } else if (req.user.role === 'patient') {
@@ -117,8 +108,7 @@ async function createAppointment(req, res) {
     if (!doctor) return res.status(400).json({ error: 'doctorId does not match a real doctor.' });
     if (!hospital) return res.status(400).json({ error: 'hospitalId does not match a real hospital.' });
 
-    // If the client says which urgency level this booking is for, enforce that level's window
-    // (earliest / latest bookable time) on the server too, not only in the UI.
+    
     if (req.user.role === 'patient' && typeof req.body.urgency === 'string') {
       const win = await loadWindow(req.body.urgency);
       if (!isWithinWindow(when, win)) {
@@ -159,9 +149,7 @@ async function createAppointment(req, res) {
   }
 }
 
-// ---- GET /appointments ----
-// Role-scoped: patient = own, doctor = assigned to them, admin = all.
-// Query: ?status=, ?upcoming=true
+
 async function listAppointments(req, res) {
   try {
     const where = {};
@@ -201,8 +189,7 @@ async function listAppointments(req, res) {
   }
 }
 
-// ---- GET /appointments/:id ----
-// Owner check: patient who booked it, assigned doctor, or admin.
+
 async function getAppointmentById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -235,7 +222,6 @@ async function getAppointmentById(req, res) {
   }
 }
 
-// Shared helper: load appt, check the caller is allowed, check transition.
 async function transitionStatus(req, res, targetStatus) {
   const id = parseInt(req.params.id, 10);
   if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid appointment id.' });
@@ -243,10 +229,7 @@ async function transitionStatus(req, res, targetStatus) {
   const appt = await prisma.appointment.findUnique({ where: { id }, select: APPT_SELECT });
   if (!appt) return res.status(404).json({ error: 'Appointment not found.' });
 
-  // Who can perform which transition?
-  //   cancel  : owning patient OR the doctor OR admin
-  //   confirm : the doctor OR admin
-  //   complete: the doctor OR admin
+  
   const isAdmin = req.user.role === 'admin';
   const isOwningPatient = req.user.role === 'patient' && appt.patient.id === req.user.id;
   let isAssignedDoctor = false;
@@ -260,7 +243,6 @@ async function transitionStatus(req, res, targetStatus) {
       return res.status(403).json({ error: 'You do not have permission to do this.' });
     }
   } else {
-    // confirmed / completed → doctor or admin only
     if (!isAdmin && !isAssignedDoctor) {
       return res.status(403).json({ error: 'You do not have permission to do this.' });
     }
@@ -273,7 +255,6 @@ async function transitionStatus(req, res, targetStatus) {
     });
   }
 
-  // A patient (acting as the patient, not as admin/doctor) can only cancel up to the cut-off.
   if (targetStatus === 'cancelled' && isOwningPatient && !isAdmin && !isAssignedDoctor) {
     const c = patientCancelStatus(appt.dateTime);
     if (!c.allowed) {

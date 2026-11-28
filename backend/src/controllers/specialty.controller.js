@@ -3,7 +3,6 @@ const { cleanName, findByNameInsensitive } = require('../utils/uniqueName');
 
 const DUPLICATE = (name) => `A specialty named "${name}" already exists.`;
 
-// ---- POST /specialties (admin only) ----
 async function createSpecialty(req, res) {
   try {
     const { description } = req.body;
@@ -35,7 +34,6 @@ async function createSpecialty(req, res) {
   }
 }
 
-// ---- GET /specialties (public) ----
 async function getAllSpecialties(req, res) {
   try {
     const specialties = await prisma.specialty.findMany({
@@ -49,7 +47,6 @@ async function getAllSpecialties(req, res) {
   }
 }
 
-// ---- GET /specialties/:id (public) ----
 async function getSpecialtyById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -67,7 +64,6 @@ async function getSpecialtyById(req, res) {
   }
 }
 
-// ---- PATCH /specialties/:id (admin only) ----
 async function updateSpecialty(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -108,7 +104,6 @@ async function updateSpecialty(req, res) {
   }
 }
 
-// ---- DELETE /specialties/:id (admin only) ----
 async function deleteSpecialty(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

@@ -1,7 +1,6 @@
 const bcrypt = require('bcrypt');
 const prisma = require('../lib/prisma');
 
-// ---- GET /users/me (already built in Day 3) ----
 async function getMe(req, res) {
   try {
     const user = await prisma.user.findUnique({
@@ -18,7 +17,6 @@ async function getMe(req, res) {
   }
 }
 
-// ---- GET /users (admin only, list all) ----
 async function getAllUsers(req, res) {
   try {
     const users = await prisma.user.findMany({
@@ -32,7 +30,6 @@ async function getAllUsers(req, res) {
   }
 }
 
-// ---- GET /users/:id (self or admin) ----
 async function getUserById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -50,7 +47,6 @@ async function getUserById(req, res) {
   }
 }
 
-// ---- PATCH /users/:id (self or admin) ----
 async function updateUser(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -87,9 +83,7 @@ async function updateUser(req, res) {
       data.passwordHash = await bcrypt.hash(password, 10);
     }
 
-    // Note: 'role' is deliberately never accepted here, even for admins.
-    // Role changes (e.g. promoting someone to doctor) go through a separate,
-    // more deliberate flow — not a general-purpose profile PATCH.
+   
 
     const updated = await prisma.user.update({
       where: { id },
@@ -104,7 +98,6 @@ async function updateUser(req, res) {
   }
 }
 
-// ---- DELETE /users/:id (admin only) ----
 async function deleteUser(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

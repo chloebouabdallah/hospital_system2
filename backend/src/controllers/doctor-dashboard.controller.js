@@ -1,8 +1,7 @@
 const prisma = require('../lib/prisma');
 const { summarize } = require('../services/rating.service');
 
-// ---- GET /doctor/overview ----
-// Everything the doctor dashboard needs, in one call.
+
 async function getDoctorOverview(req, res) {
   try {
     if (req.user.role !== 'doctor') {
@@ -41,7 +40,6 @@ async function getDoctorOverview(req, res) {
     const now = new Date();
     const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
-    // Last 6 months bucket boundaries
     const sixMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
 
     const [
@@ -88,7 +86,6 @@ async function getDoctorOverview(req, res) {
       }),
     ]);
 
-    // Appointments per month (last 6 months)
     const monthBuckets = [];
     for (let i = 5; i >= 0; i--) {
       const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
@@ -105,7 +102,6 @@ async function getDoctorOverview(req, res) {
       if (bucket) bucket.value += 1;
     }
 
-    // Status breakdown
     const statusMap = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]));
     const statusBreakdown = [
       { status: 'pending', value: statusMap.pending ?? 0 },
@@ -114,10 +110,8 @@ async function getDoctorOverview(req, res) {
       { status: 'cancelled', value: statusMap.cancelled ?? 0 },
     ];
 
-    // Rating summary
     const ratingSummary = summarize(reviewRows.map((r) => r.rating));
 
-    // Rating distribution (1..5)
     const distribution = [1, 2, 3, 4, 5].map((star) => ({
       stars: star,
       value: reviewRows.filter((r) => r.rating === star).length,

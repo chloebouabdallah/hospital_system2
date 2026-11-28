@@ -15,7 +15,6 @@ async function getOwnDoctor(userId) {
   return prisma.doctor.findUnique({ where: { userId } });
 }
 
-// Privacy: "Sara Khalil" -> "Sara K.", single name stays as-is.
 function displayName(fullName) {
   if (!fullName) return 'Verified patient';
   const parts = fullName.trim().split(/\s+/);
@@ -23,7 +22,6 @@ function displayName(fullName) {
   return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
 
-// ---- POST /appointments/:id/review ----
 async function createReview(req, res) {
   try {
     const appointmentId = parseInt(req.params.id, 10);
@@ -84,7 +82,6 @@ async function createReview(req, res) {
   }
 }
 
-// ---- GET /appointments/:id/review (owner patient, assigned doctor, or admin) ----
 async function getReviewForAppointment(req, res) {
   try {
     const appointmentId = parseInt(req.params.id, 10);
@@ -118,7 +115,6 @@ async function getReviewForAppointment(req, res) {
   }
 }
 
-// ---- PUT /appointments/:id/review (owning patient) ----
 async function updateReview(req, res) {
   try {
     const appointmentId = parseInt(req.params.id, 10);
@@ -163,7 +159,6 @@ async function updateReview(req, res) {
   }
 }
 
-// ---- DELETE /appointments/:id/review (owning patient or admin) ----
 async function deleteReview(req, res) {
   try {
     const appointmentId = parseInt(req.params.id, 10);
@@ -188,7 +183,6 @@ async function deleteReview(req, res) {
   }
 }
 
-// ---- GET /doctors/:id/reviews (public) ----
 async function getDoctorReviews(req, res) {
   try {
     const doctorId = parseInt(req.params.id, 10);
@@ -241,8 +235,7 @@ async function getDoctorReviews(req, res) {
   }
 }
 
-// ---- GET /admin/reviews (admin only) ----
-// Returns every review, visible AND hidden, with patient + doctor resolved.
+
 async function getAllReviews(req, res) {
   try {
     const reviews = await prisma.doctorReview.findMany({
@@ -287,7 +280,6 @@ async function getAllReviews(req, res) {
   }
 }
 
-// ---- PATCH /doctor-reviews/:id/hide (admin) ----
 async function moderateReview(req, res) {
   try {
     const id = parseInt(req.params.id, 10);

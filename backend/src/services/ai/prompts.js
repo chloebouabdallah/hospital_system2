@@ -59,8 +59,7 @@ function transcript(symptom, answers) {
   return `<patient_input>\n${lines.join('\n')}\n</patient_input>`;
 }
 
-// Hints come from the server-side keyword screen (redflags.js), never from the patient,
-// so they sit outside <patient_input>.
+
 function hintBlock(hints, forStep) {
   if (!hints || hints.length === 0) return '';
   const list = hints.map((h) => `- ${h}`).join('\n');

@@ -69,7 +69,7 @@ async function defaultComplete({ system, user, maxTokens = 900 }) {
       body: JSON.stringify({
         model: cfg.MODEL,
         max_tokens: maxTokens,
-        temperature: 0.2, // low: we want consistent clinical-style output
+        temperature: 0.2, 
         system,
         messages: [{ role: 'user', content: user }],
       }),

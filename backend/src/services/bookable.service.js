@@ -1,20 +1,10 @@
 const { SLOT_MINUTES, overlaps } = require('./availability.service');
 
-// "Show me every free slot for this doctor in the booking window" in one go, so the patient
-// never has to hunt through a calendar.
-//
-// generateBookableSlots is pure (no DB): it takes the doctor's weekly schedule blocks and the
-// already-booked appointment times and returns the free slots inside [fromMs, toMs].
-// Slots follow the same rules as availability.service.listSlots / createAppointment:
-//   - 45-minute slots snapped to the global grid (00:00, 00:45, ...), all times UTC
-//   - the doctor's schedule blocks decide which weekdays/hours/hospitals exist
-//   - pending + confirmed appointments (any hospital) block overlapping slots
+
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// blocks: [{ hospitalId, dayOfWeek, startTime: Date, endTime: Date }]  (isAvailable already filtered)
-// taken:  [Date]
-// returns [{ dateTime: ISO string, hospitalId }] sorted by time
+
 function generateBookableSlots({ blocks, taken, fromMs, toMs }) {
   const slots = [];
   const firstDay = Date.UTC(
@@ -40,14 +30,12 @@ function generateBookableSlots({ blocks, taken, fromMs, toMs }) {
     }
   }
 
-  // de-duplicate (same time + hospital from overlapping blocks) and sort
   const seen = new Set();
   return slots
     .filter((s) => { const k = `${s.dateTime}|${s.hospitalId}`; if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => a.dateTime.localeCompare(b.dateTime) || a.hospitalId - b.hospitalId);
 }
 
-// DB wrapper. hospitalId optional: omitted = every hospital the doctor has schedule blocks at.
 async function listBookableSlots({ doctorId, hospitalId, fromMs, toMs }) {
   const prisma = require('../lib/prisma');
   const where = { doctorId, isAvailable: true };

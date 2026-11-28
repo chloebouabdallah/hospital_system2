@@ -9,8 +9,7 @@ const {
   deleteQuestion,
 } = require('../controllers/question.controller');
 
-// Raw question management is an admin-panel concern. Patients/doctors read
-// questions through GET /symptoms/:id/questions instead.
+
 const canManage = can((req) => req.user.role === 'admin');
 
 router.get('/', authenticate, canManage, getAllQuestions);

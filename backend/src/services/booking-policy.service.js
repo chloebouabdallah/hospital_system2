@@ -1,7 +1,6 @@
 const { DEFAULT_WINDOW, MAX_WINDOW_DAYS } = require('../config/booking');
 
-// Booking window per urgency level, read from the admin-editable urgency_booking_rules table.
-// (Prisma is loaded lazily so the pure helpers can be unit-tested without a database.)
+
 
 const LEVELS = ['urgent', 'moderate', 'low'];
 const levelFor = (urgency) => (LEVELS.includes(urgency) ? urgency : 'no_triage');
@@ -22,7 +21,6 @@ async function loadWindow(urgency) {
   };
 }
 
-// [from, to] in epoch ms for a window, relative to `now`.
 function windowBounds(win, now = Date.now()) {
   return {
     fromMs: now + win.minHoursAhead * 3600 * 1000,

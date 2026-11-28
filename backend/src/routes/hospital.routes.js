@@ -12,9 +12,8 @@ const {
 
 const canManage = can((req) => req.user.role === 'admin');
 
-// Public, like doctor and specialty search.
 router.get('/', getAllHospitals);
-router.get('/nearby', getNearbyHospitals); // must stay ABOVE '/:id'
+router.get('/nearby', getNearbyHospitals); 
 router.get('/:id', getHospitalById);
 
 router.post('/', authenticate, canManage, createHospital);

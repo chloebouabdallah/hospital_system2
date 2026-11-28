@@ -2,42 +2,23 @@ const prisma = require('../lib/prisma');
 
 const MAX_ANSWERS = 50;
 
-// Accepts 3 or "3", rejects everything else (floats, "abc", null, objects...).
 function toInt(v) {
   if (typeof v === 'number' && Number.isInteger(v)) return v;
   if (typeof v === 'string' && /^\d+$/.test(v.trim())) return parseInt(v.trim(), 10);
   return null;
 }
 
-// Validates a raw submission body against the real questions/options in the DB
-// and returns a normalized version.
-//
-// Returns either:
-//   { ok: false, status, error, details? }
-//   { ok: true, normalized }
-//
-// Expected body:
-//   {
-//     "symptom_id": 1,
-//     "answers": [
-//       { "question_id": 2, "values": ["severe"] },
-//       { "question_id": 4, "values": ["blurred_vision", "nausea"] }
-//     ]
-//   }
-// (camelCase aliases symptomId / questionId, and "value": "x" as shorthand
-//  for "values": ["x"], are also accepted.)
+
 async function validateAndNormalize(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { ok: false, status: 400, error: 'Request body must be a JSON object.' };
   }
 
-  // ---- symptom_id ----
   const symptomId = toInt(body.symptom_id ?? body.symptomId);
   if (symptomId === null) {
     return { ok: false, status: 400, error: 'symptom_id (integer) is required.' };
   }
 
-  // ---- answers (shape only) ----
   const { answers } = body;
   if (!Array.isArray(answers) || answers.length === 0) {
     return { ok: false, status: 400, error: 'answers must be a non-empty array.' };
@@ -46,7 +27,6 @@ async function validateAndNormalize(body) {
     return { ok: false, status: 400, error: `answers cannot contain more than ${MAX_ANSWERS} items.` };
   }
 
-  // ---- symptom exists? ----
   const symptom = await prisma.symptom.findUnique({
     where: { id: symptomId },
     select: { id: true, name: true },
@@ -55,7 +35,6 @@ async function validateAndNormalize(body) {
     return { ok: false, status: 400, error: 'symptom_id does not match a real symptom.' };
   }
 
-  // ---- load this symptom's questions + options ----
   const questions = await prisma.symptomQuestion.findMany({
     where: { symptomId },
     select: { id: true, questionText: true, questionType: true, displayOrder: true },
@@ -76,7 +55,6 @@ async function validateAndNormalize(body) {
     }
   }
 
-  // ---- validate each answer, collecting ALL problems ----
   const details = [];
   const seenQuestionIds = new Set();
   const normalizedAnswers = [];
@@ -107,7 +85,6 @@ async function validateAndNormalize(body) {
     }
     seenQuestionIds.add(questionId);
 
-    // values: accept "values": [...] or "value": "x"
     let values = raw.values;
     if (values === undefined && typeof raw.value === 'string') values = [raw.value];
     if (!Array.isArray(values) || values.length === 0) {
@@ -119,7 +96,6 @@ async function validateAndNormalize(body) {
       return;
     }
 
-    // trim + dedupe, keep order
     const cleaned = [...new Set(values.map((v) => v.trim()))];
 
     if (question.questionType === 'single' && cleaned.length !== 1) {
@@ -152,7 +128,6 @@ async function validateAndNormalize(body) {
     return { ok: false, status: 400, error: 'Invalid submission.', details };
   }
 
-  // Order answers the same way the questionnaire is displayed.
   normalizedAnswers.sort((a, b) => a.displayOrder - b.displayOrder || a.questionId - b.questionId);
 
   return {
@@ -161,7 +136,6 @@ async function validateAndNormalize(body) {
       symptomId: symptom.id,
       symptomName: symptom.name,
       answers: normalizedAnswers.map(({ displayOrder, ...rest }) => rest),
-      // Partial submissions are allowed; this tells the caller what was skipped.
       unansweredQuestionIds: questions.filter((q) => !seenQuestionIds.has(q.id)).map((q) => q.id),
     },
   };

@@ -5,7 +5,6 @@ const prisma = require('../lib/prisma');
 
 const isAdmin = can((req) => req.user.role === 'admin');
 
-// GET /urgency-booking-rules — any logged-in user (patient reads during booking)
 router.get('/', authenticate, async (req, res) => {
   try {
     const rules = await prisma.urgencyBookingRule.findMany({
@@ -18,7 +17,6 @@ router.get('/', authenticate, async (req, res) => {
   }
 });
 
-// PUT /urgency-booking-rules/:level — admin only
 router.put('/:level', authenticate, isAdmin, async (req, res) => {
   try {
     const level = req.params.level;

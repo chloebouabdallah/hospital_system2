@@ -10,7 +10,6 @@ const {
 } = require('../controllers/symptom.controller');
 const { getSymptomQuestions } = require('../controllers/question.controller');
 
-// Permission matrix: view = any logged-in role (patient/doctor/admin), manage = admin only.
 const canManage = can((req) => req.user.role === 'admin');
 
 router.get('/', authenticate, getAllSymptoms);

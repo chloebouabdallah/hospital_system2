@@ -9,7 +9,6 @@ const {
   deleteRule,
 } = require('../controllers/triage-rule.controller');
 
-// Rules are management data: admin-only for every method, including reads.
 const canManage = can((req) => req.user.role === 'admin');
 
 router.get('/', authenticate, canManage, getAllRules);

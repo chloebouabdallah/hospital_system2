@@ -9,14 +9,7 @@ const { validateStepOutput, validateAssessment } = require('./validate');
 const llm = require('./llm');
 const cache = require('./cache');
 
-// How the hybrid checker decides urgency and warning signs:
-//   1. The AI decides. Urgency and red flags come from its assessment, based on the conditions
-//      it lists and the patient's actual answers. The keyword screen (redflags.js) only passes
-//      "hints" for the AI to confirm or dismiss; it no longer ends the check early.
-//   2. AI unavailable -> the closest admin-APPROVED saved response for the same symptom.
-//      Because nothing re-checked these exact answers, the keyword screen can raise urgency.
-//   3. Nothing approved either -> keyword screen + cautious GP fallback (moderate, or urgent on a hit).
-//   Exception: thoughts of self-harm always show the crisis message straight away.
+
 
 const STATIC_QUESTIONS = [
   {
@@ -88,7 +81,6 @@ async function nextQuestion(input, deps, hints = []) {
     }
   }
 
-  // AI unavailable or unusable: try an admin-approved question for the same symptom and step.
   if (!step && deps.cache.findApproved) {
     const approved = validateStepOutput(await deps.cache.findApproved('question', symptom, answers));
     if (approved && !alreadyAsked(approved, answers)) step = approved;
@@ -96,10 +88,8 @@ async function nextQuestion(input, deps, hints = []) {
 
   if (alreadyAsked(step, answers)) step = null;
 
-  // Possible warning signs and no AI to ask about them: go straight to the result.
   if (!step && hints.length > 0) return { action: 'finish', ai: false };
 
-  // Finishing early is only allowed when the keyword screen saw a possible warning sign.
   if (!step || (step.action === 'finish' && answers.length < cfg.MIN_QUESTIONS && hints.length === 0)) {
     const q = answers.length < STATIC_QUESTIONS.length ? staticQuestion(answers) : null;
     return q ? { action: 'ask', question: q, ai: false } : { action: 'finish', ai: false };
@@ -126,8 +116,7 @@ function toCachePayload(a) {
   };
 }
 
-// Returns { assessment, source } where source is 'ai' (made for these exact answers, fresh or
-// cached), 'approved' (an admin-approved result for similar answers) or 'fallback' (none).
+
 async function assess(input, deps, specialties, hints = []) {
   const { symptom, answers } = input;
   const key = deps.cache.makeKey('assessment', symptom, answers);
@@ -175,9 +164,8 @@ function matchSpecialty(name, specialties) {
 
 async function buildResult({ flags, assessment, source = assessment ? 'ai' : 'fallback', specialties, deps }) {
   const aiDown = !assessment;
-  const checkedByAi = source === 'ai'; // the AI looked at exactly these answers
+  const checkedByAi = source === 'ai'; 
   const selfHarm = flags.matches.some((m) => m.id === 'self_harm');
-  // Keyword hits only count when the AI did not check these exact answers itself.
   const keywordFloor = !checkedByAi && flags.matches.some((m) => m.id !== 'self_harm');
 
   const aiFlags = assessment?.redFlags || [];
@@ -187,8 +175,8 @@ async function buildResult({ flags, assessment, source = assessment ? 'ai' : 'fa
   const urgencyLevel = mostUrgent(
     assessment?.urgency,
     aiEmergency ? 'urgent' : null,
-    aiFlags.length > 0 ? 'moderate' : null,               // any warning sign rules out "low"
-    assessment?.confidence === 'low' ? 'moderate' : null, // an unsure AI can never say "low"
+    aiFlags.length > 0 ? 'moderate' : null,               
+    assessment?.confidence === 'low' ? 'moderate' : null, 
     keywordFloor ? 'urgent' : null,
     selfHarm ? 'urgent' : null,
     aiDown ? FALLBACK_URGENCY : null
@@ -225,7 +213,6 @@ async function buildResult({ flags, assessment, source = assessment ? 'ai' : 'fa
     });
   }
 
-  // Warning signs shown to the patient: { reason, condition, basedOn, action, source }.
   const redFlags = aiFlags.map((f) => ({
     reason: f.flag, condition: f.condition || null, basedOn: f.basedOn || null, action: f.action, source: 'ai',
   }));
@@ -264,7 +251,6 @@ async function buildResult({ flags, assessment, source = assessment ? 'ai' : 'fa
 async function runStep(input, deps = defaultDeps()) {
   const { symptom, answers } = input;
 
-  // Keyword screen: hints for the AI, plus the always-on self-harm check.
   const flags = evaluateRedFlags(symptom, answers);
   const specialties = await deps.db.loadSpecialties();
 

@@ -1,10 +1,7 @@
 const crypto = require('crypto');
 const db = () => require('../../lib/prisma');
 
-// Cache of AI output, which doubles as the admin review queue.
-//   get()          exact match for (kind, symptom, answers); pending + approved are served.
-//   findApproved() used only when the AI is unavailable: the closest ADMIN-APPROVED entry
-//                  for the same symptom (needs the `context` column, see ai_checker_cache_context.sql).
+
 
 const norm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -43,8 +40,7 @@ async function set(key, kind, symptom, payload, answers) {
   try {
     await write(!!context);
   } catch (err) {
-    // The `context` column/field may not exist yet (migration not run or client not regenerated):
-    // still save the entry so caching and the review queue keep working.
+   
     if (context && /context/i.test(err.message)) {
       try { await write(false); } catch (e) { console.error('ai cache set failed:', e.message); }
     } else {
@@ -53,7 +49,6 @@ async function set(key, kind, symptom, payload, answers) {
   }
 }
 
-// Jaccard overlap of the "question=answer" pairs.
 function overlap(a, b) {
   const toSet = (sig) => new Set(sig.map(([q, vs]) => `${q}=${vs.join(',')}`));
   const A = toSet(a);
@@ -64,8 +59,7 @@ function overlap(a, b) {
   return inter / (A.size + B.size - inter);
 }
 
-// Minimum overlap for reusing an approved ASSESSMENT for different answers. Questions are
-// only reused at the same step number, so they need no threshold.
+
 const MIN_ASSESSMENT_OVERLAP = 0.75;
 
 async function findApproved(kind, symptom, answers) {

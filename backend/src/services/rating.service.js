@@ -1,10 +1,4 @@
-// Rating math for doctor reviews.
-// Uses a "smoothed" (Bayesian) average for sorting so that one 5-star review
-// doesn't outrank a 4.8 average built from 60 reviews.
-//
-//   score = (sum + C * m) / (count + C)
-//
-// m = prior mean (neutral), C = confidence weight ("reviews it takes to trust the raw average").
+
 
 const PRIOR_MEAN = 3.5;
 const PRIOR_WEIGHT = 5;

@@ -3,7 +3,6 @@ import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import useTheme from '../hooks/useTheme';
 
-// Shared top bar for public pages. Shows "Open dashboard" when the cookie session is valid.
 export default function PublicNav() {
   const { user } = useAuth();
   const { theme, toggle } = useTheme();

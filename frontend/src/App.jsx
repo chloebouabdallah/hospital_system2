@@ -52,16 +52,16 @@ export default function App() {
           >
             <Route index element={<Dashboard />} />
 
-            {/* Patient-only */}
+            
             <Route path="symptom-checker" element={<SymptomChecker />} />
             <Route path="find-doctors" element={<FindDoctors />} />
             <Route path="doctors/:id" element={<DoctorDetail />} />
 
-            {/* Doctor-only */}
+            
             <Route path="schedule" element={<MySchedule />} />
             <Route path="patients" element={<DashboardPlaceholder title="My patients" description="People you've seen." />} />
 
-            {/* Admin-only */}
+            
             <Route path="users" element={<AdminUsers />} />
             <Route path="doctors" element={<AdminDoctors />} />
             <Route path="schedules" element={<AdminSchedules />} />
@@ -72,7 +72,7 @@ export default function App() {
             <Route path="rules" element={<AdminTriageRules />} />
             <Route path="ai-review" element={<AdminAiReview />} />
 
-            {/* Shared, role-aware — decided inside each component */}
+            
             <Route path="appointments" element={<Appointments />} />
             <Route path="hospitals" element={<HospitalsPage />} />
             <Route path="reviews" element={<Reviews />} />

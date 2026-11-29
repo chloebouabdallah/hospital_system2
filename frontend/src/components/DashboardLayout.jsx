@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext';
 import useTheme from '../hooks/useTheme';
 import './DashboardLayout.css';
 
-// ---- Simple line icons (inline SVG, currentColor) ----
 const Icon = {
   Home: () => (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -94,7 +93,6 @@ const Icon = {
   ),
 };
 
-// ---- Nav items per role ----
 const NAV = {
   patient: [
     { to: '/dashboard', label: 'Overview', Icon: Icon.Home, end: true },
@@ -138,12 +136,10 @@ export default function DashboardLayout() {
   const role = user?.role ?? 'patient';
   const items = NAV[role] ?? NAV.patient;
 
-  // Close the drawer whenever the route changes
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  // Close on Escape
   useEffect(() => {
     if (!menuOpen) return undefined;
     function closeOnEscape(event) {
@@ -160,7 +156,6 @@ export default function DashboardLayout() {
 
   return (
     <div className="dl-shell">
-      {/* Dark overlay behind the drawer (mobile only) */}
       {menuOpen && (
         <button
           type="button"
@@ -171,7 +166,6 @@ export default function DashboardLayout() {
       )}
 
       <aside className={`dl-side${menuOpen ? ' is-open' : ''}`}>
-        {/* Sidebar head: brand + X button */}
         <div className="dl-side-head">
           <Link to="/dashboard" className="dl-brand">
             <Logo size={26} />

@@ -1,6 +1,5 @@
 import './DonutChart.css';
 
-// slices: [{ label: 'Neurologist', value: 2, color: '#7b5cf0' }, ...]
 export default function DonutChart({ slices = [], size = 180, thickness = 26 }) {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   const radius = (size - thickness) / 2;
@@ -19,7 +18,6 @@ export default function DonutChart({ slices = [], size = 180, thickness = 26 }) 
   return (
     <div className="donut-wrap">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="donut">
-        {/* background ring */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -28,7 +26,6 @@ export default function DonutChart({ slices = [], size = 180, thickness = 26 }) 
           stroke="var(--soft)"
           strokeWidth={thickness}
         />
-        {/* slices */}
         {slices.map((s, i) => {
           const fraction = s.value / total;
           const dash = fraction * circumference;
@@ -51,7 +48,6 @@ export default function DonutChart({ slices = [], size = 180, thickness = 26 }) 
           offset += dash;
           return el;
         })}
-        {/* center label */}
         <text
           x="50%"
           y="47%"

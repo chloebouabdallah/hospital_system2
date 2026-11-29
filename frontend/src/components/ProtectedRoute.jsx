@@ -20,7 +20,6 @@ export default function ProtectedRoute({ children }) {
 
     check();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (checking) {

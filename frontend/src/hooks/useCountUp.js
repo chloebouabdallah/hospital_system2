@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Counts from 0 to `target` the first time the element scrolls into view.
-// Usage: const [ref, value] = useCountUp(12); <div ref={ref}>{value}</div>
+
 export default function useCountUp(target, duration = 1200) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);

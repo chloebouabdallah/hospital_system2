@@ -1,7 +1,6 @@
 import { useId } from 'react';
 
-// variant: 'auto'  -> uses theme colours (blue -> purple), good on light backgrounds
-//          'light' -> solid white, for use on coloured/gradient backgrounds
+
 export default function Logo({ size = 42, variant = 'auto' }) {
   const id = useId();
   const light = variant === 'light';

@@ -230,7 +230,6 @@ export default function PatientOverview() {
         </div>
       </header>
 
-      {/* KPI row — 4 colored tiles in the site palette */}
       <div className="po-kpis">
         <div className="po-kpi po-kpi-blue">
           <span className="po-kpi-icon">📅</span>
@@ -254,7 +253,6 @@ export default function PatientOverview() {
         </div>
       </div>
 
-      {/* Charts row */}
       <div className="po-grid-2">
         <section className="po-chart-card">
           <h2>Your appointments (last 6 months)</h2>
@@ -275,7 +273,6 @@ export default function PatientOverview() {
         </section>
       </div>
 
-      {/* Next appointment + doctors seen */}
       <div className="po-grid-2">
         <section className="po-card">
           <div className="po-card-head">
@@ -338,7 +335,6 @@ export default function PatientOverview() {
         </section>
       </div>
 
-      {/* Tip of the day */}
       <section className="po-card po-tip">
         <div className="po-tip-icon">{tip.icon}</div>
         <h3>{tip.title}</h3>

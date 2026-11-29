@@ -3,7 +3,6 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import BookingModal from './BookingModal';
 
-// Reusable icons (keep consistent with FindDoctors)
 const Icon = {
   Back: () => (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -405,7 +404,6 @@ export default function DoctorDetail() {
     .map((p) => p[0].toUpperCase())
     .join('');
 
-  // Group availability by day
   const byDay = {};
   for (let d = 0; d < 7; d++) byDay[d] = [];
   for (const b of doctor.availability || []) {
@@ -423,7 +421,6 @@ export default function DoctorDetail() {
         <Icon.Back /> Back
       </button>
 
-      {/* Hero */}
       <section className="dd-hero">
         <div className="dd-avatar">{initials}</div>
         <div className="dd-hero-info">
@@ -461,7 +458,6 @@ export default function DoctorDetail() {
         </div>
       </section>
 
-      {/* Bio */}
       {doctor.bio && (
         <section className="dd-card">
           <h2>About</h2>
@@ -469,7 +465,6 @@ export default function DoctorDetail() {
         </section>
       )}
 
-      {/* Hospitals */}
       {hospitals.length > 0 && (
         <section className="dd-card">
           <h2>Works at</h2>
@@ -485,7 +480,6 @@ export default function DoctorDetail() {
         </section>
       )}
 
-      {/* Weekly availability */}
       {Object.values(byDay).some((list) => list.length > 0) && (
         <section className="dd-card">
           <h2>Weekly availability</h2>
@@ -511,7 +505,6 @@ export default function DoctorDetail() {
         </section>
       )}
 
-      {/* Reviews */}
       <section className="dd-card" id="reviews">
         <h2>Patient reviews</h2>
 

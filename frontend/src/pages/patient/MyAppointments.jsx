@@ -345,8 +345,7 @@ export default function MyAppointments() {
   useEffect(() => { load(); }, []);
 
   async function handleCancel(appt) {
-    // Patients can't cancel inside the cut-off (same day / less than 24h before). The server
-    // enforces this too; here we just explain it right away.
+  
     if (appt.canCancel === false) {
       alert(
         appt.cancelBlockedMessage ||
@@ -421,7 +420,6 @@ export default function MyAppointments() {
 
             return (
               <article key={a.id} className="ma-card">
-                {/* Date block */}
                 <div className="ma-date-col">
                   <span className="ma-date-wd">{weekday}</span>
                   <span className="ma-date-day">{dayNum}</span>
@@ -429,7 +427,6 @@ export default function MyAppointments() {
                   <span className="ma-date-time">{time}</span>
                 </div>
 
-                {/* Main body */}
                 <div className="ma-body">
                   <div className="ma-body-head">
                     <div className="ma-doctor">
@@ -456,7 +453,6 @@ export default function MyAppointments() {
                   {a.notes && <div className="ma-notes">{a.notes}</div>}
                 </div>
 
-                {/* Actions */}
                 <div className="ma-card-actions">
                   {(a.status === 'pending' || a.status === 'confirmed') && (
                     <>
@@ -514,7 +510,6 @@ export default function MyAppointments() {
   );
 }
 
-// ---------- Book from scratch (patient picks doctor) ----------
 function BookingFromScratchModal({ onClose, onBooked }) {
   const [doctors, setDoctors] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -566,7 +561,6 @@ function BookingFromScratchModal({ onClose, onBooked }) {
   );
 }
 
-// ---------- Review modal ----------
 function ReviewModal({ appointment, onClose, onSaved }) {
   const [loading, setLoading] = useState(true);
   const [existing, setExisting] = useState(null);

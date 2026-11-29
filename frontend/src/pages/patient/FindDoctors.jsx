@@ -3,7 +3,6 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import BookingModal from './BookingModal';
 
-// ---------- Inline icons ----------
 const Icon = {
   Search: () => (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -363,7 +362,6 @@ export default function FindDoctors() {
   const [reviewsByDoctor, setReviewsByDoctor] = useState({});
   const [booking, setBooking] = useState(null);
 
-  // Load lookups once
   useEffect(() => {
     Promise.all([api.getSpecialties(), api.getHospitals()])
       .then(([s, h]) => {
@@ -373,7 +371,6 @@ export default function FindDoctors() {
       .catch(() => {});
   }, []);
 
-  // Load doctors whenever the specialty changes
   useEffect(() => {
     setLoading(true);
     setError('');
@@ -387,14 +384,12 @@ export default function FindDoctors() {
       .finally(() => setLoading(false));
   }, [specialtyId]);
 
-  // Sync URL with current filters, preserve urgency
   useEffect(() => {
     const next = {};
     if (specialtyId) next.specialtyId = specialtyId;
     if (hospitalId) next.hospitalId = hospitalId;
     if (initialUrgency) next.urgency = initialUrgency;
     setSearchParams(next, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [specialtyId, hospitalId]);
 
   async function toggleReviews(doctor) {
@@ -464,7 +459,6 @@ export default function FindDoctors() {
         </div>
       )}
 
-      {/* Toolbar */}
       <div className="fd-toolbar">
         <div className="fd-search">
           <Icon.Search />
@@ -513,7 +507,6 @@ export default function FindDoctors() {
 
             return (
               <article key={d.id} className="fd-card">
-                {/* Clickable header → detail page */}
                 <Link to={detailLink(d.id)} className="fd-card-head">
                   <div className="fd-avatar">
                     {(d.user?.name || '?').charAt(0).toUpperCase()}

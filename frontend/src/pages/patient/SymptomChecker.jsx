@@ -422,11 +422,11 @@ const CSS = `
 export default function SymptomChecker() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [quick, setQuick] = useState([]);       // quick-pick chips (existing symptoms list)
-  const [text, setText] = useState('');         // free-text symptom
-  const [history, setHistory] = useState([]);   // answered questions so far
-  const [current, setCurrent] = useState(null); // question being shown
-  const [selected, setSelected] = useState([]); // option values picked for the current question
+  const [quick, setQuick] = useState([]);       
+  const [text, setText] = useState('');         
+  const [history, setHistory] = useState([]);   
+  const [current, setCurrent] = useState(null); 
+  const [selected, setSelected] = useState([]); 
   const [progress, setProgress] = useState({ answered: 0, max: 7 });
   const [result, setResult] = useState(null);
 
@@ -435,7 +435,6 @@ export default function SymptomChecker() {
 
   const step = result ? 3 : current ? 2 : 1;
 
-  // Quick-pick chips + deep link (?symptomId=) just prefill the text box.
   useEffect(() => {
     api.getSymptoms()
       .then((r) => {
@@ -445,11 +444,9 @@ export default function SymptomChecker() {
         const hit = id && list.find((x) => x.id === id);
         if (hit) setText((t) => t || hit.name);
       })
-      .catch(() => {}); // chips are optional
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      .catch(() => {}); 
   }, []);
 
-  // Ask the server for the next step given a (symptom, history) pair.
   async function advance(symptom, answers) {
     setBusy(true);
     setError('');
@@ -487,7 +484,6 @@ export default function SymptomChecker() {
       setSelected([option.value]);
       return;
     }
-    // "None of these" is exclusive in multi-choice questions.
     const isNone = /^none\b|^no$|^لا$/i.test(option.text.trim());
     setSelected((prev) => {
       if (isNone) return prev.includes(option.value) ? [] : [option.value];
@@ -518,7 +514,6 @@ export default function SymptomChecker() {
       setCurrent(null);
       return;
     }
-    // Re-ask the previous question (cached server-side, so this is cheap).
     advance(text.trim(), history.slice(0, -1));
   }
 
@@ -543,7 +538,6 @@ export default function SymptomChecker() {
         <p className="sc-sub">Describe what you feel, then answer a few questions tailored to you.</p>
       </header>
 
-      {/* Stepper */}
       <div className="sc-stepper">
         <div className={`sc-step ${step === 1 ? 'is-active' : step > 1 ? 'is-done' : ''}`}>
           <span className="sc-step-num">{step > 1 ? '✓' : '1'}</span>
@@ -561,7 +555,6 @@ export default function SymptomChecker() {
         </div>
       </div>
 
-      {/* STEP 1 — free-text symptom */}
       {step === 1 && (
         <div className="sc-card">
           <h2 className="sc-card-title">What's bothering you?</h2>
@@ -611,7 +604,6 @@ export default function SymptomChecker() {
         </div>
       )}
 
-      {/* STEP 2 — one adaptive question at a time */}
       {step === 2 && current && (
         <div className="sc-card">
           <div className="sc-progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
@@ -653,13 +645,11 @@ export default function SymptomChecker() {
         </div>
       )}
 
-      {/* STEP 3 — result */}
       {step === 3 && result && <ResultView result={result} onReset={reset} />}
     </div>
   );
 }
 
-// ---------- Result view ----------
 function ResultView({ result, onReset }) {
   const urgency = URGENCY[result.urgencyLevel] || URGENCY.low;
   const conditions = result.conditions || [];
@@ -668,7 +658,6 @@ function ResultView({ result, onReset }) {
 
   return (
     <div className="sc-result">
-      {/* Urgency banner */}
       <div
         className="sc-urgency"
         style={{ background: urgency.bg, borderColor: urgency.color, color: urgency.color }}
@@ -707,7 +696,6 @@ function ResultView({ result, onReset }) {
         </div>
       </div>
 
-      {/* AI-generated notice: urgency, warning signs and conditions all come from the AI */}
       {result.aiDisclaimer && (
         <p className="sc-ai-box" role="note">
           <span aria-hidden="true">⚠️</span>
@@ -718,7 +706,6 @@ function ResultView({ result, onReset }) {
         </p>
       )}
 
-      {/* Most likely condition (AI result): stated clearly, but framed as a possibility to confirm */}
       {result.matched && conditions[0] && (
         <div className="sc-top">
           <p className="sc-top-label">Most likely based on your answers</p>
@@ -730,10 +717,8 @@ function ResultView({ result, onReset }) {
         </div>
       )}
 
-      {/* Advice / emergency message (shown under the banner when a result was matched) */}
       {result.matched && result.message && <p className="sc-advice">{result.message}</p>}
 
-      {/* Specialty recommendation */}
       {specialty && (
         <div className="sc-result-section">
           <h2>Recommended specialty</h2>
@@ -748,7 +733,6 @@ function ResultView({ result, onReset }) {
         </div>
       )}
 
-      {/* Possible conditions */}
       {conditions.length > 0 && (
         <div className="sc-result-section">
           <h2>Possible conditions</h2>
@@ -772,7 +756,6 @@ function ResultView({ result, onReset }) {
         </div>
       )}
 
-      {/* Articles */}
       {articles.length > 0 && (
         <div className="sc-result-section">
           <h2>Learn more</h2>
@@ -788,10 +771,8 @@ function ResultView({ result, onReset }) {
         </div>
       )}
 
-      {/* Disclaimer */}
       <p className="sc-disclaimer">{result.disclaimer}</p>
 
-      {/* Actions */}
       <div className="sc-result-actions">
         <button className="btn" onClick={onReset} type="button">
           Start over

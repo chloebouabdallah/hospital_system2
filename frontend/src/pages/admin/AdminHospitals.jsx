@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 
-// ---------- Inline styles ----------
 const CSS = `
 .ah-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -232,7 +231,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminHospitals() {
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -354,7 +352,6 @@ export default function AdminHospitals() {
   );
 }
 
-// ---------- New hospital modal ----------
 function NewHospitalModal({ onClose, onCreated }) {
   const [form, setForm] = useState({
     name: '',
@@ -455,7 +452,6 @@ function NewHospitalModal({ onClose, onCreated }) {
   );
 }
 
-// ---------- Edit hospital modal ----------
 function EditHospitalModal({ hospital, onClose, onSaved }) {
   const [form, setForm] = useState({
     name: hospital.name ?? '',

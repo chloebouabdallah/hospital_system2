@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 
-// ---------- Inline styles ----------
 const CSS = `
 .ac-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -234,7 +233,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminConditions() {
   const [conditions, setConditions] = useState([]);
   const [specialties, setSpecialties] = useState([]);
@@ -357,7 +355,6 @@ export default function AdminConditions() {
   );
 }
 
-// ---------- Create / Edit modal ----------
 function ConditionModal({ existing, specialties, onClose, onSaved }) {
   const isEdit = !!existing;
   const [form, setForm] = useState({

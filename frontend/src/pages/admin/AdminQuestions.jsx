@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 
-// ---------- Inline styles ----------
 const CSS = `
 .aq-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -218,7 +217,6 @@ const CSS = `
 .btn-danger:hover { background: #fef2f2; }
 `;
 
-// ---------- Page ----------
 export default function AdminQuestions() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSymptomId = Number(searchParams.get('symptomId')) || null;
@@ -237,7 +235,6 @@ export default function AdminQuestions() {
   const [showOModal, setShowOModal] = useState(false);
   const [editingO, setEditingO] = useState(null);
 
-  // Load symptoms once — prefer ?symptomId=X from the URL if present.
   useEffect(() => {
     api.getSymptoms()
       .then((r) => {
@@ -250,10 +247,8 @@ export default function AdminQuestions() {
         }
       })
       .catch((err) => setError(err.data?.error || 'Could not load symptoms.'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load questions when symptom changes
   async function loadQuestions() {
     if (!selectedSymptomId) return;
     setLoadingQ(true);
@@ -271,7 +266,6 @@ export default function AdminQuestions() {
   }
   useEffect(() => { loadQuestions(); /* eslint-disable-next-line */ }, [selectedSymptomId]);
 
-  // Load options when question changes
   async function loadOptions() {
     if (!selectedQuestionId) { setOptions([]); return; }
     setLoadingO(true);
@@ -286,7 +280,6 @@ export default function AdminQuestions() {
   }
   useEffect(() => { loadOptions(); /* eslint-disable-next-line */ }, [selectedQuestionId]);
 
-  // Change symptom: update state + keep the URL in sync
   function handleSymptomChange(newId) {
     setSelectedSymptomId(newId);
     setSearchParams({ symptomId: newId });
@@ -341,7 +334,6 @@ export default function AdminQuestions() {
       {error && <div className="aq-empty">{error}</div>}
 
       <div className="aq-split">
-        {/* LEFT: Questions */}
         <div className="aq-panel">
           <div className="aq-panel-head">
             <h2>Questions</h2>
@@ -380,7 +372,6 @@ export default function AdminQuestions() {
           </div>
         </div>
 
-        {/* RIGHT: Options */}
         <div className="aq-panel">
           <div className="aq-panel-head">
             <h2>Options</h2>
@@ -452,7 +443,6 @@ export default function AdminQuestions() {
   );
 }
 
-// ---------- Question create/edit ----------
 function QuestionModal({ existing, symptomId, onClose, onSaved }) {
   const isEdit = !!existing;
   const [text, setText] = useState(existing?.questionText ?? '');
@@ -527,7 +517,6 @@ function QuestionModal({ existing, symptomId, onClose, onSaved }) {
   );
 }
 
-// ---------- Option create/edit ----------
 function OptionModal({ existing, questionId, onClose, onSaved }) {
   const isEdit = !!existing;
   const [text, setText] = useState(existing?.optionText ?? '');

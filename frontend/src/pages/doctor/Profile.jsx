@@ -234,7 +234,6 @@ export default function DoctorProfile() {
     setProfileFlash({ type: '', msg: '' });
     setSaving(true);
     try {
-      // 1. Update the user-level fields
       await api.updateUser(user.id, {
         name: form.name.trim(),
         email: form.email.trim(),
@@ -244,7 +243,6 @@ export default function DoctorProfile() {
         address: form.address.trim() || null,
       });
 
-      // 2. Update the doctor-level fields (bio + years)
       await api.updateDoctor(doctor.id, {
         bio: form.bio || null,
         yearsExperience: form.yearsExperience === '' ? null : Number(form.yearsExperience),
@@ -309,7 +307,6 @@ export default function DoctorProfile() {
         </p>
       </header>
 
-      {/* Profile card */}
       <section className="dp-card">
         <div className="dp-avatar-row">
           <div className="dp-avatar">{initials}</div>
@@ -461,7 +458,6 @@ export default function DoctorProfile() {
         </form>
       </section>
 
-      {/* Password card */}
       <section className="dp-card">
         <h2>Change password</h2>
         <p className="dp-card-sub">

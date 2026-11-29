@@ -7,7 +7,6 @@ const URGENCY_COLORS = {
   urgent: { bg: '#fee2e2', fg: '#991b1b' },
 };
 
-// ---------- Inline styles ----------
 const CSS = `
 .atr-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -356,7 +355,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminTriageRules() {
   const [rules, setRules] = useState([]);
   const [symptoms, setSymptoms] = useState([]);
@@ -523,7 +521,6 @@ export default function AdminTriageRules() {
   );
 }
 
-// ---------- Create / Edit modal ----------
 function TriageRuleModal({ existing, symptoms, specialties, conditions, onClose, onSaved }) {
   const isEdit = !!existing;
   const [form, setForm] = useState({
@@ -558,7 +555,6 @@ function TriageRuleModal({ existing, symptoms, specialties, conditions, onClose,
       return;
     }
 
-    // Parse rule_conditions JSON
     let ruleConditions;
     try {
       ruleConditions = JSON.parse(form.ruleConditionsText);

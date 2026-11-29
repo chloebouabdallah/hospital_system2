@@ -17,7 +17,6 @@ export default function NewAppointmentModal({ onClose, onCreated }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Load patients, doctors, hospitals once
   useEffect(() => {
     (async () => {
       try {
@@ -30,12 +29,10 @@ export default function NewAppointmentModal({ onClose, onCreated }) {
         setDoctors(d.doctors || []);
         setHospitals(h.hospitals || []);
       } catch {
-        /* fallbacks already handled */
       }
     })();
   }, []);
 
-  // Load slots when doctor + hospital + date set
   useEffect(() => {
     setSlot('');
     setSlots([]);

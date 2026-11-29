@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 
-// ---------- Inline styles ----------
 const CSS = `
 .ad-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -285,7 +284,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminDoctors() {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -422,7 +420,6 @@ export default function AdminDoctors() {
   );
 }
 
-// ---------- New doctor modal ----------
 function NewDoctorModal({ onClose, onCreated }) {
   const [specialties, setSpecialties] = useState([]);
   const [hospitals, setHospitals] = useState([]);
@@ -561,7 +558,6 @@ function NewDoctorModal({ onClose, onCreated }) {
   );
 }
 
-// ---------- Edit doctor modal ----------
 function EditDoctorModal({ doctor, onClose, onSaved }) {
   const [specialties, setSpecialties] = useState([]);
   const [hospitals, setHospitals] = useState([]);

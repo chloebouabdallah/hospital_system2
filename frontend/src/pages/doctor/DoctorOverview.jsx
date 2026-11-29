@@ -284,7 +284,6 @@ export default function DoctorOverview() {
 
   const firstName = (data.doctor.name || 'Doctor').split(' ').slice(0, 2).join(' ');
 
-  // Group schedule blocks by day
   const byDay = {};
   for (let d = 0; d < 7; d++) byDay[d] = [];
   for (const b of data.schedule || []) {
@@ -317,7 +316,6 @@ export default function DoctorOverview() {
         <p className="dd-sub">Here's your practice at a glance.</p>
       </header>
 
-      {/* KPI row */}
       <div className="dd-kpis">
         <div className="dd-kpi dd-kpi-blue">
           <p className="dd-kpi-label">Waiting for you</p>
@@ -343,7 +341,6 @@ export default function DoctorOverview() {
         </div>
       </div>
 
-      {/* Schedule strip */}
       <section className="dd-schedule">
         <div className="dd-schedule-head">
           <h2>My weekly schedule</h2>
@@ -372,7 +369,6 @@ export default function DoctorOverview() {
         </div>
       </section>
 
-      {/* Charts row */}
       <div className="dd-grid-2">
         <section className="dd-card">
           <h2>Appointments (last 6 months)</h2>
@@ -393,7 +389,6 @@ export default function DoctorOverview() {
         </section>
       </div>
 
-      {/* Rating distribution */}
       <div className="dd-grid-2">
         <section className="dd-card">
           <h2>Rating distribution</h2>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 
-// ---------- Inline styles ----------
 const CSS = `
 .arv-page { display: flex; flex-direction: column; gap: 22px; }
 

@@ -241,7 +241,6 @@ export default function DoctorReviews() {
   if (loading) return <div className="dr-state">Loading reviews…</div>;
   if (error) return <div className="dr-state">{error}</div>;
 
-  // Rating distribution
   const distribution = [5, 4, 3, 2, 1].map((star) => ({
     star,
     count: reviews.filter((r) => r.rating === star).length,
@@ -268,7 +267,6 @@ export default function DoctorReviews() {
         </div>
       ) : (
         <>
-          {/* Summary */}
           <div className="dr-summary">
             <div className="dr-score-card">
               <p className="dr-score-value">{avg.toFixed(1)}</p>
@@ -301,7 +299,6 @@ export default function DoctorReviews() {
             </div>
           </div>
 
-          {/* Reviews grid */}
           <div className="dr-grid">
             {reviews.map((r) => {
               const initial = (r.authorDisplay || 'P').charAt(0).toUpperCase();

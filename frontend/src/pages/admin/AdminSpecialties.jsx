@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 
-// ---------- Inline styles ----------
 const CSS = `
 .asp-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -133,7 +132,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminSpecialties() {
   const [specialties, setSpecialties] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -246,7 +244,6 @@ export default function AdminSpecialties() {
   );
 }
 
-// ---------- Create / Edit modal ----------
 function SpecialtyModal({ existing, onClose, onSaved }) {
   const isEdit = !!existing;
   const [name, setName] = useState(existing?.name ?? '');

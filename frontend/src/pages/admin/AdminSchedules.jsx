@@ -4,7 +4,6 @@ import { api } from '../../api/client';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// ---------- Inline styles ----------
 const CSS = `
 .as-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -256,7 +255,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminSchedules() {
   const [items, setItems] = useState([]);
   const [doctors, setDoctors] = useState([]);
@@ -411,7 +409,6 @@ export default function AdminSchedules() {
   );
 }
 
-// ---------- Create / Edit modal ----------
 function ScheduleModal({ existing, doctors, hospitals, onClose, onSaved }) {
   const isEdit = !!existing;
   const [form, setForm] = useState({
@@ -449,7 +446,6 @@ function ScheduleModal({ existing, doctors, hospitals, onClose, onSaved }) {
         isAvailable: form.isAvailable,
       };
       if (isEdit) {
-        // Admin/doctor can also change the hospital. Doctor is immutable (matches backend).
         if (form.hospitalId) payload.hospitalId = Number(form.hospitalId);
         await api.updateAvailability(existing.id, payload);
       } else {

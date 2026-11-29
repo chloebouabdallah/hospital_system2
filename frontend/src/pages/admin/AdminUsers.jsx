@@ -3,7 +3,6 @@ import { api } from '../../api/client';
 
 const ROLE_LABELS = { patient: 'Patient', doctor: 'Doctor', admin: 'Admin' };
 
-// ---------- Inline styles ----------
 const CSS = `
 .aus-page { display: flex; flex-direction: column; gap: 22px; }
 
@@ -290,7 +289,6 @@ const CSS = `
 }
 `;
 
-// ---------- Page ----------
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -330,7 +328,6 @@ export default function AdminUsers() {
     }
   }
 
-  // Filter + search
   const visible = users.filter((u) => {
     if (filter !== 'all' && u.role !== filter) return false;
     if (search.trim()) {
@@ -443,7 +440,6 @@ export default function AdminUsers() {
   );
 }
 
-// ---------- Edit user modal ----------
 function EditUserModal({ user, onClose, onSaved }) {
   const [form, setForm] = useState({
     name: user.name ?? '',

@@ -4,8 +4,7 @@ import { api } from '../../api/client';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// Prisma returns TIME columns as Date objects (1970-01-01 + time).
-// These helpers accept either a Date or a "HH:MM(:SS)" string and normalize.
+
 function toDate(v) {
   if (v instanceof Date) return v;
   if (typeof v === 'string') {
@@ -518,7 +517,6 @@ export default function MySchedule() {
         </button>
       </header>
 
-      {/* Week grid */}
       <div className="mys-week">
         <div className="mys-week-col">
           <div className="mys-week-head">&nbsp;</div>
@@ -570,7 +568,6 @@ export default function MySchedule() {
         </div>
       </div>
 
-      {/* List view */}
       <div className="mys-list-head">
         <h2>All blocks</h2>
       </div>
@@ -642,7 +639,6 @@ export default function MySchedule() {
   );
 }
 
-// ---------- Create / Edit modal ----------
 function ScheduleModal({ existing, doctor, onClose, onSaved }) {
   const isEdit = !!existing;
   const hospitals = (doctor?.hospitals || []).map((h) => h.hospital);

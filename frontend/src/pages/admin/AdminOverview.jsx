@@ -87,7 +87,6 @@ export default function AdminOverview() {
         </div>
       </header>
 
-      {/* KPI row */}
       <div className="ao-kpis">
         <Kpi value={totals.users} label="Total users" icon="👥" tint="blue" />
         <Kpi value={totals.doctors} label="Doctors" icon="🩺" tint="violet" />
@@ -95,7 +94,6 @@ export default function AdminOverview() {
         <Kpi value={totals.appointments} label="Appointments" icon="📅" tint="sky" />
       </div>
 
-      {/* Charts row */}
       <div className="ao-grid-2">
         <section className="ao-card">
           <h2>Appointments by status</h2>
@@ -112,7 +110,6 @@ export default function AdminOverview() {
         </section>
       </div>
 
-      {/* Tables row */}
       <div className="ao-grid-2">
         <section className="ao-card">
           <div className="ao-card-head">

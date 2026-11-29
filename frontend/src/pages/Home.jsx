@@ -12,8 +12,7 @@ import nearbyImg from '../assets/hosp2.jpg';
 import bookingImg from '../assets/hosp3.jpg';
 import wellnessImg from '../assets/hosp5.jpg';
 
-// Feature cards. Set `image:` to an imported path or a URL to use a real image;
-// leave it null to fall back to the emoji icon.
+
 const FEATURES = [
   {
     image: symptomImg,
@@ -67,8 +66,7 @@ const STEPS = [
 
 const FALLBACK_STATS = { specialties: 5, hospitals: 3, doctors: 2 };
 
-// Wraps any block so it fades in based on direction.
-// variant: 'up' | 'left' | 'right' | 'scale'
+
 function Reveal({ children, className = '', variant = 'up' }) {
   const [ref, visible] = useReveal();
   const classes = [
@@ -99,13 +97,10 @@ export default function Home() {
   const { user, refreshUser } = useAuth();
   const [stats, setStats] = useState(null);
 
-  // Ask the backend who we are so the nav can switch to "Open dashboard".
   useEffect(() => {
     if (!user) refreshUser();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Live numbers from the public endpoints, with sensible fallbacks.
   useEffect(() => {
     let off = false;
     Promise.allSettled([api.getSpecialties(), api.getHospitals(), api.getDoctors()]).then(([s, h, d]) => {

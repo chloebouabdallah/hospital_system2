@@ -1,16 +1,7 @@
-/* =========================================================
-   Home page styles
-   - Hero with animated heart and floating labels
-   - Feature cards (image + hover overlay)
-   - Colored stats block
-   - "How it works" glass panels
-   - Wellness (image + copy) section
-   - Scroll-reveal animations
-   ========================================================= */
+
 
 .hm-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-/* ---------- Hero ---------- */
 .hm-hero {
   position: relative;
   overflow: hidden;
@@ -48,7 +39,6 @@
 }
 .hm-hero-copy p { max-width: 50ch; font-size: 17px; color: var(--mut); margin: 0 0 22px; }
 
-/* ---------- Hero art (heart + ECG) ---------- */
 .hm-art-wrap { position: relative; justify-self: center; width: 100%; max-width: 460px; }
 .hm-art { width: 100%; overflow: visible; }
 
@@ -72,12 +62,10 @@
 .hm-f2 { top: 44%; right: -2%; animation-delay: -1.4s; }
 .hm-f3 { bottom: 6%; left: 8%; animation-delay: -2.6s; }
 
-/* ---------- Sections ---------- */
 .hm-sec { padding: 40px 5vw; }
 .hm-sec h2 { font-size: 28px; margin-bottom: 16px; }
 .hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 
-/* ---------- Basic cards (roles) ---------- */
 .hm-card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
 .hm-card:not(.hm-role) { border-top: 6px solid var(--p); }
 .hm-role { border-left: 6px solid var(--p); }
@@ -85,7 +73,6 @@
 .hm-card p { color: var(--mut); margin: 0 0 12px; }
 .hm-card-icon { font-size: 36px; }
 
-/* ---------- Feature cards (image top, hover overlay) ---------- */
 .hm-feat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -159,7 +146,6 @@
 .hm-feat-overlay h3 { font-family: var(--font-head); font-size: 20px; margin: 0 0 10px; color: #fff; }
 .hm-feat-overlay p { font-size: 14px; line-height: 1.55; margin: 0; color: #ffffffea; }
 
-/* ---------- Stats: one continuous colored block ---------- */
 .hm-statblock {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -193,7 +179,6 @@
   opacity: 0.9;
 }
 
-/* ---------- How it works: large panels ---------- */
 .hm-steps {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -244,7 +229,6 @@
   margin: 0;
 }
 
-/* ---------- Wellness / why-it-matters section ---------- */
 .hm-wellness {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -297,7 +281,6 @@
 .hm-wellness-copy strong { color: var(--ink); font-weight: 700; }
 .hm-wellness-copy .btn { align-self: flex-start; margin-top: 8px; }
 
-/* ---------- CTA + footer ---------- */
 .hm-cta {
   margin: 30px 5vw;
   border-radius: 34px;
@@ -322,8 +305,7 @@
   color: var(--mut);
 }
 
-/* ---------- Scroll reveal animations ---------- */
-/* ---------- Scroll reveal — directional variants ---------- */
+
 .reveal {
   opacity: 0;
   transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
@@ -349,7 +331,6 @@
   }
 }
 
-/* ---------- Animations ---------- */
 @keyframes hm-draw {
   0%   { stroke-dashoffset: 700; }
   60%  { stroke-dashoffset: 0; }
@@ -357,7 +338,6 @@
 }
 @keyframes hm-bob { 50% { transform: translateY(-10px) rotate(-2deg); } }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .hm-hero { gap: 20px; }
   .hm-hero h1 { font-size: clamp(32px, 5vw, 48px); }
@@ -461,7 +441,6 @@
   .home .pnav-actions { width: 100%; justify-content: flex-end; }
 }
 
-/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .hm-float, .hm-ecg { animation: none; stroke-dashoffset: 0; }
   .hm-feat, .hm-feat-overlay, .hm-steppanel { transition: none; }

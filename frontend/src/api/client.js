@@ -132,7 +132,8 @@ deleteReview: (id) => request(`/appointments/${id}/review`, { method: 'DELETE' }
   // ---------- Reviews (moderation) ----------
   // ---------- Reviews (moderation) ----------
 getAllReviews: () => request('/admin/reviews'),
-hideReview: (id, hidden) => request(`/doctor-reviews/${id}/hide`, { method: 'PATCH', body: { hidden } }),
+hideReview: (id, hidden, reason) => request(`/doctor-reviews/${id}/hide`, { method: 'PATCH', body: { hidden, reason } }),
+getHideReasons: () => request('/doctor-reviews/hide-reasons'),
 
   getUsers: (params = '') => request(`/users${params}`),
 getUserById: (id) => request(`/users/${id}`),

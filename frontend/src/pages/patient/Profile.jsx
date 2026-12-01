@@ -130,7 +130,6 @@ export default function PatientProfile() {
   const { user, refreshUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
@@ -142,13 +141,7 @@ export default function PatientProfile() {
     medicalNotes: '',
   });
 
-  const [passwordForm, setPasswordForm] = useState({
-    newPassword: '',
-    confirmPassword: '',
-  });
-
   const [profileFlash, setProfileFlash] = useState({ type: '', msg: '' });
-  const [passwordFlash, setPasswordFlash] = useState({ type: '', msg: '' });
 
   useEffect(() => {
     api.getMe()
@@ -198,27 +191,6 @@ export default function PatientProfile() {
     }
   }
 
-  async function savePassword(e) {
-    e.preventDefault();
-    setPasswordFlash({ type: '', msg: '' });
-
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordFlash({ type: 'error', msg: 'Passwords do not match.' });
-      return;
-    }
-
-    setSavingPassword(true);
-    try {
-      await api.updateUser(user.id, { password: passwordForm.newPassword });
-      setPasswordForm({ newPassword: '', confirmPassword: '' });
-      setPasswordFlash({ type: 'success', msg: 'Password changed.' });
-    } catch (err) {
-      setPasswordFlash({ type: 'error', msg: err.data?.error || 'Could not change password.' });
-    } finally {
-      setSavingPassword(false);
-    }
-  }
-
   if (loading) {
     return <div style={{ padding: 40, color: 'var(--mut)' }}>Loading profile…</div>;
   }
@@ -237,7 +209,7 @@ export default function PatientProfile() {
 
       <header className="pf-header">
         <h1>My profile</h1>
-        <p className="pf-sub">Update your personal details and password.</p>
+        <p className="pf-sub">Update your personal details.</p>
       </header>
 
       {/* Profile card */}
@@ -336,53 +308,6 @@ export default function PatientProfile() {
           <div className="pf-actions">
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {/* Password card */}
-      <section className="pf-card">
-        <h2>Change password</h2>
-        <p className="pf-card-sub">
-          Minimum 8 characters, at least 1 letter and 1 number.
-        </p>
-
-        {passwordFlash.msg && (
-          <div className={`pf-flash pf-flash-${passwordFlash.type}`}>
-            {passwordFlash.msg}
-          </div>
-        )}
-
-        <form onSubmit={savePassword}>
-          <div className="pf-row">
-            <div className="pf-field">
-              <label>New password</label>
-              <input
-                type="password"
-                value={passwordForm.newPassword}
-                onChange={(e) =>
-                  setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))
-                }
-                required
-              />
-            </div>
-            <div className="pf-field">
-              <label>Confirm new password</label>
-              <input
-                type="password"
-                value={passwordForm.confirmPassword}
-                onChange={(e) =>
-                  setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))
-                }
-                required
-              />
-            </div>
-          </div>
-
-          <div className="pf-actions">
-            <button type="submit" className="btn btn-primary" disabled={savingPassword}>
-              {savingPassword ? 'Updating…' : 'Update password'}
             </button>
           </div>
         </form>

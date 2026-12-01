@@ -124,6 +124,76 @@ const CSS = `
 }
 .btn-danger:hover { background: #fef2f2; }
 
+.arv-hidden-info {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.arv-hidden-info b { color: #334155; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0e1a3380;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  backdrop-filter: blur(3px);
+}
+.modal {
+  background: var(--card);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 30px 60px #00000030;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h2 { font-family: var(--font-head); font-size: 18px; margin: 0; }
+.modal-close {
+  background: none; border: none;
+  font-size: 24px; line-height: 1;
+  color: var(--mut); cursor: pointer; padding: 0 4px;
+}
+.modal-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+.arv-quote {
+  font-size: 13px;
+  color: var(--mut);
+  border-left: 3px solid var(--line);
+  padding-left: 10px;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.arv-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink);
+}
+.arv-reason.is-selected { border-color: var(--p); background: #008cfd0d; }
+.arv-reason input { accent-color: var(--p); }
+.arv-note { font-size: 12px; color: var(--mut); margin: 0; line-height: 1.5; }
+.arv-error { font-size: 13px; color: #b91c1c; margin: 0; }
+
 .arv-state {
   padding: 60px 40px;
   text-align: center;
@@ -157,12 +227,24 @@ const CSS = `
 }
 `;
 
+// same list as backend/src/config/reviewReasons.js (used if loading it fails)
+const DEFAULT_REASONS = {
+  offensive: 'Offensive language',
+  private_info: 'Personal or private information',
+  spam: 'Spam or fake review',
+  off_topic: 'Not about the visit',
+};
+
 export default function AdminReviews() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
   const [busyId, setBusyId] = useState(null);
+  const [reasons, setReasons] = useState(DEFAULT_REASONS);
+  const [hideTarget, setHideTarget] = useState(null); // review being hidden
+  const [reason, setReason] = useState('');
+  const [hideError, setHideError] = useState('');
 
   async function load() {
     setLoading(true);
@@ -177,21 +259,60 @@ export default function AdminReviews() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    api.getHideReasons()
+      .then((r) => r.reasons && setReasons(r.reasons))
+      .catch(() => {}); // keep the built-in list
+  }, []);
 
-  async function toggleHidden(review) {
-    const willHide = review.status === 'visible';
-    const action = willHide ? 'Hide' : 'Unhide';
-    if (!confirm(`${action} this review?`)) return;
+  function openHide(review) {
+    setHideTarget(review);
+    setReason('');
+    setHideError('');
+  }
+
+  function closeHide() {
+    if (busyId) return;
+    setHideTarget(null);
+  }
+
+  async function confirmHide(e) {
+    e.preventDefault();
+    if (!reason) {
+      setHideError('Please choose a reason.');
+      return;
+    }
+    setBusyId(hideTarget.id);
+    try {
+      await api.hideReview(hideTarget.id, true, reason);
+      setHideTarget(null);
+      await load();
+    } catch (err) {
+      setHideError(err.data?.error || 'Could not hide the review.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function unhide(review) {
+    if (!confirm('Show this review to everyone again?')) return;
     setBusyId(review.id);
     try {
-      await api.hideReview(review.id, willHide);
+      await api.hideReview(review.id, false);
       await load();
     } catch (err) {
       alert(err.data?.error || 'Could not update review.');
     } finally {
       setBusyId(null);
     }
+  }
+
+  function formatDate(value) {
+    return new Date(value).toLocaleString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
   }
 
   const visible = reviews.filter((r) => {
@@ -269,25 +390,70 @@ export default function AdminReviews() {
                   <b>{r.doctor?.name ?? 'Unknown doctor'}</b>
                 </div>
                 {r.doctor?.specialty && <div>{r.doctor.specialty}</div>}
-                <div>
-                  {new Date(r.createdAt).toLocaleString(undefined, {
-                    year: 'numeric', month: 'short', day: 'numeric',
-                    hour: '2-digit', minute: '2-digit',
-                  })}
-                </div>
+                <div>{formatDate(r.createdAt)}</div>
               </div>
+
+              {r.status === 'hidden' && (
+                <div className="arv-hidden-info">
+                  <b>Reason:</b> {r.hiddenReasonLabel || 'No reason recorded'}
+                  {r.hiddenBy && <> · by {r.hiddenBy}</>}
+                  {r.hiddenAt && <> · {formatDate(r.hiddenAt)}</>}
+                </div>
+              )}
 
               <div className="arv-actions">
                 <button
                   className={`btn ${r.status === 'visible' ? 'btn-danger' : ''}`}
                   disabled={busyId === r.id}
-                  onClick={() => toggleHidden(r)}
+                  onClick={() => (r.status === 'visible' ? openHide(r) : unhide(r))}
                 >
                   {r.status === 'visible' ? 'Hide review' : 'Unhide review'}
                 </button>
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {hideTarget && (
+        <div className="modal-backdrop" onClick={closeHide}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <header className="modal-head">
+              <h2>Hide review</h2>
+              <button className="modal-close" onClick={closeHide} aria-label="Close">×</button>
+            </header>
+            <form className="modal-body" onSubmit={confirmHide}>
+              {hideTarget.comment && <p className="arv-quote">{hideTarget.comment}</p>}
+
+              {Object.entries(reasons).map(([key, label]) => (
+                <label key={key} className={`arv-reason${reason === key ? ' is-selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="hide-reason"
+                    value={key}
+                    checked={reason === key}
+                    onChange={() => { setReason(key); setHideError(''); }}
+                  />
+                  {label}
+                </label>
+              ))}
+
+              <p className="arv-note">
+                Honest reviews stay visible, even negative ones. Only hide a review for one of
+                these reasons. The reason, your name and the date are saved.
+              </p>
+              {hideError && <p className="arv-error">{hideError}</p>}
+
+              <div className="modal-actions">
+                <button type="button" className="btn" onClick={closeHide} disabled={!!busyId}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-danger" disabled={!!busyId}>
+                  {busyId ? 'Hiding…' : 'Hide review'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

@@ -171,7 +171,6 @@ export default function DoctorProfile() {
   const { user, refreshUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
@@ -185,12 +184,7 @@ export default function DoctorProfile() {
   });
 
   const [doctor, setDoctor] = useState(null);
-  const [passwordForm, setPasswordForm] = useState({
-    newPassword: '',
-    confirmPassword: '',
-  });
   const [profileFlash, setProfileFlash] = useState({ type: '', msg: '' });
-  const [passwordFlash, setPasswordFlash] = useState({ type: '', msg: '' });
 
   useEffect(() => {
     async function load() {
@@ -257,30 +251,6 @@ export default function DoctorProfile() {
       });
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function savePassword(e) {
-    e.preventDefault();
-    setPasswordFlash({ type: '', msg: '' });
-
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordFlash({ type: 'error', msg: 'Passwords do not match.' });
-      return;
-    }
-
-    setSavingPassword(true);
-    try {
-      await api.updateUser(user.id, { password: passwordForm.newPassword });
-      setPasswordForm({ newPassword: '', confirmPassword: '' });
-      setPasswordFlash({ type: 'success', msg: 'Password changed.' });
-    } catch (err) {
-      setPasswordFlash({
-        type: 'error',
-        msg: err.data?.error || 'Could not change password.',
-      });
-    } finally {
-      setSavingPassword(false);
     }
   }
 
@@ -453,52 +423,6 @@ export default function DoctorProfile() {
           <div className="dp-actions">
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <section className="dp-card">
-        <h2>Change password</h2>
-        <p className="dp-card-sub">
-          Minimum 8 characters, at least 1 letter and 1 number.
-        </p>
-
-        {passwordFlash.msg && (
-          <div className={`dp-flash dp-flash-${passwordFlash.type}`}>
-            {passwordFlash.msg}
-          </div>
-        )}
-
-        <form onSubmit={savePassword}>
-          <div className="dp-row">
-            <div className="dp-field">
-              <label>New password</label>
-              <input
-                type="password"
-                value={passwordForm.newPassword}
-                onChange={(e) =>
-                  setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))
-                }
-                required
-              />
-            </div>
-            <div className="dp-field">
-              <label>Confirm new password</label>
-              <input
-                type="password"
-                value={passwordForm.confirmPassword}
-                onChange={(e) =>
-                  setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))
-                }
-                required
-              />
-            </div>
-          </div>
-
-          <div className="dp-actions">
-            <button type="submit" className="btn btn-primary" disabled={savingPassword}>
-              {savingPassword ? 'Updating…' : 'Update password'}
             </button>
           </div>
         </form>

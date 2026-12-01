@@ -1,5 +1,6 @@
 const prisma = require('../lib/prisma');
 const { parseRating, summarize } = require('../services/rating.service');
+const { HIDE_REASONS } = require('../config/reviewReasons');
 
 const REVIEW_SELECT = {
   id: true,
@@ -245,6 +246,9 @@ async function getAllReviews(req, res) {
         rating: true,
         comment: true,
         status: true,
+        hiddenReason: true,
+        hiddenById: true,
+        hiddenAt: true,
         createdAt: true,
         appointmentId: true,
         patient: { select: { id: true, name: true } },
@@ -258,11 +262,21 @@ async function getAllReviews(req, res) {
       },
     });
 
+    const adminIds = [...new Set(reviews.map((r) => r.hiddenById).filter(Boolean))];
+    const admins = adminIds.length
+      ? await prisma.user.findMany({ where: { id: { in: adminIds } }, select: { id: true, name: true } })
+      : [];
+    const adminName = new Map(admins.map((a) => [a.id, a.name]));
+
     const shaped = reviews.map((r) => ({
       id: r.id,
       rating: r.rating,
       comment: r.comment,
       status: r.status,
+      hiddenReason: r.hiddenReason,
+      hiddenReasonLabel: r.hiddenReason ? HIDE_REASONS[r.hiddenReason] ?? r.hiddenReason : null,
+      hiddenAt: r.hiddenAt,
+      hiddenBy: r.hiddenById ? adminName.get(r.hiddenById) ?? 'Deleted admin' : null,
       createdAt: r.createdAt,
       appointmentId: r.appointmentId,
       patient: r.patient,
@@ -280,6 +294,10 @@ async function getAllReviews(req, res) {
   }
 }
 
+function getHideReasons(req, res) {
+  return res.status(200).json({ reasons: HIDE_REASONS });
+}
+
 async function moderateReview(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -291,12 +309,25 @@ async function moderateReview(req, res) {
     if (typeof req.body.hidden !== 'boolean') {
       return res.status(400).json({ error: 'hidden must be true or false.' });
     }
-    const status = req.body.hidden ? 'hidden' : 'visible';
+
+    let data;
+    if (req.body.hidden) {
+      const { reason } = req.body;
+      if (!reason || !Object.prototype.hasOwnProperty.call(HIDE_REASONS, reason)) {
+        return res.status(400).json({
+          error: 'Choose a reason for hiding this review.',
+          reasons: HIDE_REASONS,
+        });
+      }
+      data = { status: 'hidden', hiddenReason: reason, hiddenById: req.user.id, hiddenAt: new Date() };
+    } else {
+      data = { status: 'visible', hiddenReason: null, hiddenById: null, hiddenAt: null };
+    }
 
     const updated = await prisma.doctorReview.update({
       where: { id },
-      data: { status },
-      select: REVIEW_SELECT,
+      data,
+      select: { ...REVIEW_SELECT, hiddenReason: true, hiddenAt: true },
     });
     return res.status(200).json({ review: updated });
   } catch (err) {
@@ -313,4 +344,5 @@ module.exports = {
   getDoctorReviews,
   getAllReviews,
   moderateReview,
+  getHideReasons,
 };

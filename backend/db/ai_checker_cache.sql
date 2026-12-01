@@ -1,5 +1,4 @@
--- AI checker cache + admin review queue.
--- Run once against your database (same style as the other .sql scripts), then `npx prisma generate`.
+
 CREATE TABLE IF NOT EXISTS ai_checker_cache (
   id           SERIAL PRIMARY KEY,
   cache_key    VARCHAR(64)  NOT NULL UNIQUE,
